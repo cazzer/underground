@@ -137,6 +137,13 @@ export interface Theme {
   tripWalkDashPx: number
   tripWalkGapPx: number
   /**
+   * Dash and gap, CSS px like `tripWalkDashPx`, of a walk to or from a searched place that is only estimated (a straight
+   * line past the station's walk data, a6m.3): sparser, so it never reads as a street route. Same color, so the trip
+   * walk floors in themeTrip.test.ts hold it too.
+   */
+  tripWalkEstimateDashPx: number
+  tripWalkEstimateGapPx: number
+  /**
    * A picked service change (08r.6, 08r.8) draws through the trip's route view: its marks (TripMarks.tsx: a skipped
    * station a ring with a cross, a stop an Express to Local change adds a ring with a dot, a station a reroute names a
    * plain ring, so each reads by shape, not colour alone) in this colour, at least 3:1 on the background and over every
@@ -232,6 +239,8 @@ export const THEMES = {
     tripLineWidth: 2.5,
     tripWalkDashPx: 6,
     tripWalkGapPx: 4,
+    tripWalkEstimateDashPx: 2,
+    tripWalkEstimateGapPx: 6,
     changeMark: '#e6f6ff',
     changeSuspendedDim: 0.35,
     changeSuspendedDashPx: 5,
