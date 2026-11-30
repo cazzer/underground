@@ -47,11 +47,11 @@ interface TripDashesProps {
 /**
  * The trip's walks between stations and between an end's station and its searched place (theme.exitPath), dashed over the marks' halo discs and under their rings (above the
  * veil while the focused interior is loaded under look A and revealing), and its rides found on no drawn shape (their
- * route color, straight through their stops), dashed over the ride legs and under the station markers. Two plain dashed
- * layers, every vertex at y 0 (the street, like the station points the walks join, so the depth factor never moves
- * them): the dashes stay
- * theme.tripWalkDashPx / tripWalkGapPx (an estimated place walk the sparser tripWalkEstimateDashPx / GapPx, its own layer) on screen at the view's target, since the dash scale is written per frame as
- * pixels per meter there. As wide as the ride legs, dimmed with them in the list view, faded in by opacity. Takes no
+ * route color, straight through their stops), dashed over the ride legs and under the station markers. Three plain
+ * dashed layers (street walks, estimated place walks, straight rides), every vertex at y 0 (the street, like the
+ * station points the walks join, so the depth factor never moves them): the dashes stay theme.tripWalkDashPx /
+ * tripWalkGapPx on screen at the view's target (an estimated place walk the sparser tripWalkEstimateDashPx / GapPx,
+ * a6m.3), since the dash scale is written per frame as pixels per meter there. As wide as the ride legs, dimmed with them in the list view, faded in by opacity. Takes no
  * picks (ScenePicker picks stations and trains only).
  */
 export function TripDashes({ network, route, levels, overVeil }: TripDashesProps) {

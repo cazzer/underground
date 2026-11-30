@@ -73,6 +73,15 @@ describe('trip route tokens', () => {
     }
   })
 
+  it("dash an estimated place walk sparser than a street walk, so it never reads as a street route", async () => {
+    const duty = (dash: number, gap: number) => dash / (dash + gap)
+    for (const t of Object.values(await themes())) {
+      expect(t.tripWalkEstimateDashPx).toBeGreaterThan(0)
+      expect(t.tripWalkEstimateGapPx).toBeGreaterThan(0)
+      expect(duty(t.tripWalkEstimateDashPx, t.tripWalkEstimateGapPx)).toBeLessThan(duty(t.tripWalkDashPx, t.tripWalkGapPx))
+    }
+  })
+
   it('draw the opened trip wider than the network, and dim the network more than the faint trip', async () => {
     for (const t of Object.values(await themes())) {
       expect(t.tripLineWidth).toBeGreaterThan(t.lineWidth)
