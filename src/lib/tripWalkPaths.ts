@@ -23,7 +23,7 @@ export const MAX_DETOUR = 2.5
 /** A stub from a station point to its snap shorter than this is dropped (the polyline starts at the station point anyway). */
 export const MIN_STUB_M = 1
 
-export type WalkPathResult = { ok: true; path: Ground[]; meters: number } | { ok: false; reason: string }
+export type WalkPathResult = { ok: true; path: Ground[]; streetPath: Ground[]; meters: number } | { ok: false; reason: string }
 
 const queries = new WeakMap<WalkGraph, WalkQuery>()
 function queryOf(graph: WalkGraph): WalkQuery {
@@ -42,7 +42,7 @@ function lengthOf(points: readonly Ground[]): number {
 }
 
 /** `from` to `to` over one graph, both as scene ground; null when either is not within `MAX_SNAP_M` of it or none connects them. */
-function routeIn(graph: WalkGraph, from: Ground, to: Ground): Ground[] | null {
+function routeIn(graph: WalkGraph, from: Ground, to: Ground): { path: Ground[]; streetPath: Ground[] } | null {
   const q = queryOf(graph)
   const local = (p: Ground): Ground => ({ x: p.x - graph.anchor.x, z: p.z - graph.anchor.z })
   const a = snapToWalk(q, local(from))
@@ -59,7 +59,7 @@ function routeIn(graph: WalkGraph, from: Ground, to: Ground): Ground[] | null {
   const last = endStub < MIN_STUB_M ? ground.length - 1 : ground.length
   for (let i = first; i < last; i++) out.push(ground[i]!)
   out.push({ x: to.x, z: to.z })
-  return out
+  return { path: out, streetPath: ground }
 }
 
 /**
@@ -77,7 +77,7 @@ export function transferWalkPath(
   // Always route the pair in id order, so both directions find the same path.
   const forward = fromId <= toId
   const [a, b, aId, bId] = forward ? [from, to, fromId, toId] : [to, from, toId, fromId]
-  let best: Ground[] | null = null
+  let best: ReturnType<typeof routeIn> = null
   let bestM = Infinity
   let loaded = 0
   for (const id of [aId, bId]) {
@@ -85,7 +85,7 @@ export function transferWalkPath(
     if (!graph) continue
     loaded++
     const path = routeIn(graph, a, b)
-    const m = path ? lengthOf(path) : Infinity
+    const m = path ? lengthOf(path.path) : Infinity
     if (path && m < bestM) {
       best = path
       bestM = m
@@ -93,7 +93,7 @@ export function transferWalkPath(
   }
   if (!best) return { ok: false, reason: loaded === 0 ? 'no walk graph loaded' : 'no path on the walk graph' }
   if (bestM > straight * MAX_DETOUR) return { ok: false, reason: `path ${Math.round(bestM)} m against ${Math.round(straight)} m straight` }
-  return { ok: true, path: forward ? best : [...best].reverse(), meters: bestM }
+  return { ok: true, path: forward ? best.path : [...best.path].reverse(), streetPath: forward ? best.streetPath : [...best.streetPath].reverse(), meters: bestM }
 }
 
 /**
@@ -105,10 +105,10 @@ export function walkPathIn(graph: WalkGraph, from: Ground, to: Ground): WalkPath
   if (!withinWalkReach(graph, to)) return { ok: false, reason: 'the place is past the walk graph' }
   const path = routeIn(graph, from, to)
   if (!path) return { ok: false, reason: 'no path on the walk graph' }
-  const meters = lengthOf(path)
+  const meters = lengthOf(path.path)
   const straight = Math.hypot(to.x - from.x, to.z - from.z)
   if (meters > straight * MAX_DETOUR) return { ok: false, reason: `path ${Math.round(meters)} m against ${Math.round(straight)} m straight` }
-  return { ok: true, path, meters }
+  return { ok: true, ...path, meters }
 }
 
 /**
@@ -122,7 +122,7 @@ export function withWalkPaths(
 ): WalkSpan[] {
   return walks.map((w) => {
     const r = transferWalkPath(w.from, w.to, w.fromStationId, w.toStationId, graphs)
-    if (r.ok) return { ...w, path: r.path }
+    if (r.ok) return { ...w, path: r.path, streetPath: r.streetPath }
     onFallback(w, r.reason)
     return w
   })

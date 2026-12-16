@@ -126,12 +126,13 @@ describe('placeWalkSpan', () => {
   })
 
   it("reuses an exit's street walk through an interior, and the way in's, which already runs place to entrance", () => {
-    const points = [at(9, 10), at(9, 40), at(100, 40)]
+    const streetPath = [at(9, 11), at(9, 40), at(99, 40)]
+    const points = [at(9, 10), ...streetPath, at(100, 40)]
     const out = placeWalkSpan(base({ viaInterior: true, interiorOrigin: at(0, 0), choice: exit({ kind: 'route', points, meters: 100, seconds: 80 }) }))
-    expect(out).toEqual({ end: 'to', from: at(9, 10), to: at(100, 40), path: points, seconds: 80, estimated: false })
-    const back = [at(100, 40), at(9, 40), at(9, 10)]
+    expect(out).toEqual({ end: 'to', from: at(9, 10), to: at(100, 40), path: points, streetPath, seconds: 80, estimated: false })
+    const back = [...points].reverse()
     const inn = placeWalkSpan(base({ end: 'from', viaInterior: true, interiorOrigin: at(0, 0), choice: entry({ kind: 'route', points: back, meters: 100, seconds: 80 }) }))
-    expect(inn).toEqual({ end: 'from', from: at(100, 40), to: at(9, 10), path: back, seconds: 80, estimated: false })
+    expect(inn).toEqual({ end: 'from', from: at(100, 40), to: at(9, 10), path: back, streetPath: [...streetPath].reverse(), seconds: 80, estimated: false })
   })
 
   it("estimates a straight line from the exit or entrance point when the choice's place was past the graph", () => {

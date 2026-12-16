@@ -22,6 +22,7 @@ import { TripEnds } from './TripEnds'
 import { TripJourneys } from './TripJourneys'
 import { usePanelToggle } from './usePanelToggle'
 import { useScrollHint } from './useScrollHint'
+import type { JourneyWalkCues } from '../lib/walkCues'
 import type { TripFocusRequest } from './useTripPanel'
 
 const PANEL =
@@ -39,6 +40,7 @@ export interface TripLines {
   boards: ReadonlyMap<string, BoardLine> | null
   /** The walks to and from the places the ends were searched from, for the journey the map draws. */
   placeWalks: PlaceWalkInfos
+  walkCues: JourneyWalkCues
 }
 
 interface TripPanelProps {
@@ -200,6 +202,7 @@ export function TripPanel({ network, arrivals, locate, covered, headingRef, focu
               layoutOf: (id) => layoutOf(id, lines.index),
               boards: lines.boards,
               placeWalks: lines.placeWalks,
+              walkCues: lines.walkCues,
               fixPending: fixEnd,
               activeStep,
               onStep: stepTo,
