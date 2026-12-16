@@ -1,0 +1,59 @@
+{
+  "stationId": "D32",
+  "name": "Avenue H",
+  "approximate": true,
+  "notes": [
+    "Frame: u toward Manhattan, v east. Outer local tracks 127777334 (east) and 127777326 (west) in catalog/osm-tracks.json, clipped at the staggered OSM side platforms. Inner express tracks 127777331 and 344634774 have no boarding edges.",
+    "The LPC report LP-2158 pp. 1, 3 places the landmark house at East 16 St. The ERA Bulletin, August 2021 p. 3 and AccessibleNYC 2021 p. 12 document the new Manhattan ramp. The west house has the older southbound ramp. See docs/evidence/1ag.7 for photographs.",
+    "UNVERIFIED: the two adjacent east Station House pins represent doors to one house. The west Station House pin represents both stair and ramp access. The Walkway exit-only pins are assigned by side to underpass stairs. Omit the public underpass and any unverified paid crossover or fare lines.",
+    "UNVERIFIED: OSM level 1 and the raised north end suggest a modest rise above Avenue H. A single 1.2 m rise ignores the rail and street gradients. The two station-house outlines, platform connections, widths, landings and stair runs are schematic. Straight ramp runs stand in for switchbacks and do not establish grades."
+  ],
+  "frame": { "anchor": { "lat": 40.62937, "lon": -73.96167 }, "bearingDeg": 349.75 },
+  "fetch": { "osmWays": [427044418, 427044421], "entrancesGtfsStopId": "D32", "equipmentStationMrn": "048" },
+  "levels": [
+    { "id": "platform", "name": "Platforms", "kind": "platform", "y": 1.2, "depthSource": "osm-level" },
+    { "id": "street", "name": "Street", "kind": "street", "y": 0 }
+  ],
+  "platforms": [
+    { "id": "east", "level": "platform", "osmWay": 427044418, "tracks": [
+      { "stopId": "D32N", "path": [[-102.72, 5.8], [-100.42, 5.89], [-45.05, 6.24], [50.55, 5.2], [83.74, 5.85]] } ] },
+    { "id": "west", "level": "platform", "osmWay": 427044421, "tracks": [
+      { "stopId": "D32S", "path": [[103.54, -5.03], [91.44, -5.14], [-44.35, -4.79], [-83.52, -4.92]] } ] }
+  ],
+  "slabs": [
+    { "id": "landmark", "level": "platform", "name": "East 16 St station house", "approximate": true,
+      "outline": [[44, 11], [56, 11], [56, 24], [44, 24]] },
+    { "id": "brick", "level": "platform", "name": "Southbound station house", "approximate": true,
+      "outline": [[70, -16], [84, -16], [84, -10], [70, -10]] }
+  ],
+  "entrances": [
+    { "id": "west-exit", "source": [40.6298896, -73.9618253] },
+    { "id": "east-door-1", "source": [40.629916, -73.9614637] },
+    { "id": "east-exit", "source": [40.6299239, -73.9615842] },
+    { "id": "east-door-2", "source": [40.62993, -73.961477] },
+    { "id": "east-ramp", "source": [40.6299848, -73.9616323] },
+    { "id": "west-house", "source": [40.6301156, -73.962035] }
+  ],
+  "connectors": [
+    { "id": "ramp-north", "kind": "ramp", "width": 1.6, "lower": { "entrance": "east-ramp" },
+      "upper": { "level": "platform", "area": "east", "at": [81, 8.2] } },
+    { "id": "ramp-south", "kind": "ramp", "width": 1.6, "lower": { "entrance": "west-house" },
+      "upper": { "level": "platform", "area": "brick", "at": [71, -15.5] } },
+    { "id": "stair-west", "kind": "stair", "width": 1.8, "lower": { "entrance": "west-house" },
+      "upper": { "level": "platform", "area": "brick", "at": [83.5, -12] } },
+    { "id": "stair-east-1", "kind": "stair", "width": 1.4, "lower": { "entrance": "east-door-1" },
+      "upper": { "level": "platform", "area": "landmark", "at": [53, 23.5] } },
+    { "id": "stair-east-2", "kind": "stair", "width": 1.4, "lower": { "entrance": "east-door-2" },
+      "upper": { "level": "platform", "area": "landmark", "at": [55.5, 22] } },
+    { "id": "exit-stair-west", "kind": "stair", "width": 1.5, "lower": { "entrance": "west-exit" },
+      "upper": { "level": "platform", "area": "west", "at": [59, -7.8] } },
+    { "id": "exit-stair-east", "kind": "stair", "width": 1.5, "lower": { "entrance": "east-exit" },
+      "upper": { "level": "platform", "area": "east", "at": [59, 8.2] } },
+    { "id": "east-access", "kind": "walkway", "width": 2.4, "lower": { "level": "platform", "area": "landmark", "at": [50, 12] },
+      "upper": { "level": "platform", "area": "east", "at": [50, 8.2] } },
+    { "id": "west-access", "kind": "walkway", "width": 2.4, "lower": { "level": "platform", "area": "brick", "at": [77, -11] },
+      "upper": { "level": "platform", "area": "west", "at": [77, -7.8] } }
+  ],
+  "equipment": [],
+  "fareLines": []
+}
