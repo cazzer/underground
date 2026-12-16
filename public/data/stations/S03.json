@@ -1,0 +1,31 @@
+{
+  "stationId": "S03",
+  "name": "Park Pl",
+  "approximate": true,
+  "anchor": {
+    "lat": 40.67477,
+    "lon": -73.95762
+  },
+  "license": "ODbL-1.0",
+  "attribution": ["© OpenStreetMap contributors","Metropolitan Transportation Authority, data.ny.gov","Elements whose sources include nyopendata, and level heights whose depthSource is ee-rise, contain MTA data from data.ny.gov under the OPEN-NY Terms of Use, not ODbL"],
+  "levels": [
+    {"id":"platform","name":"Platform","kind":"platform","y":2,"depthSource":"osm-level"},
+    {"id":"street","name":"Street","kind":"street","y":0}
+  ],
+  "platforms": [
+    {"id":"side","level":"platform","outline":[[-8.49,22.28],[5.27,-27.3],[1.22,-28.42],[-9.52,10.27],[-10.15,12.65],[-10.72,14.79],[-12.49,21.17],[-9.54,21.99]],"tracks":[{"stopId":"S03N","path":[[-6.47,21.44],[7,-26.43]]},{"stopId":"S03S","path":[[7,-26.43],[-6.47,21.44]]}],"osmRef":"way/426452981","sources":["authored","osm"]}
+  ],
+  "slabs": [
+    {"id":"house","level":"platform","name":"Station house","outline":[[-27.45,20.41],[-25.85,14.62],[-17.18,17.03],[-17.98,19.92],[-12.68,21.39],[-14.01,26.21],[-21.24,24.2],[-20.71,22.28]],"approximate":true,"sources":["authored"]}
+  ],
+  "connectors": [
+    {"id":"park-stair","kind":"stair","lower":{"x":-26.44,"z":25.19,"level":"street"},"upper":{"x":-24.97,"z":20.06,"level":"platform","area":"house"},"width":2.4,"sources":["authored","nyopendata"]},
+    {"id":"platform-access","kind":"walkway","lower":{"x":-13.91,"z":22.09,"level":"platform","area":"house"},"upper":{"x":-10.22,"z":20,"level":"platform","area":"side"},"width":2.4,"sources":["authored"]},
+    {"id":"prospect-ramp","kind":"ramp","lower":{"x":2.45,"z":-48.7,"level":"street"},"upper":{"x":-16.67,"z":20.8,"level":"platform","area":"house"},"width":2,"sources":["authored","nyopendata"]}
+  ],
+  "entrances": [
+    {"id":"park-pl","x":-26.44,"z":25.19,"type":"Stair","entry":true,"exit":true,"connectors":["park-stair"],"sources":["nyopendata"]},
+    {"id":"prospect-pl","x":2.45,"z":-48.7,"type":"Ramp","entry":true,"exit":true,"connectors":["prospect-ramp"],"sources":["nyopendata"]}
+  ],
+  "fareLines": []
+}
