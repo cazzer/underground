@@ -10,6 +10,7 @@ import type { Station, ShapePath } from './network'
 import type { Ground } from './projection'
 import { pointAtDistance, projectForward } from './realtime/polyline'
 import type { RideLeg, WalkLeg } from './route/types'
+import { boardingPoint } from './secondAvenueTerminal'
 
 /** Offsets closer than this tie, so float noise between banded and unbanded paths never flips a pick. */
 export const OFFSET_TIE_M = 0.01
@@ -136,7 +137,7 @@ export function rideSpan(leg: Pick<RideLeg, 'routeId' | 'stops'>, legIndex: numb
   if (first === undefined) throw new Error(`Ride leg ${legIndex} on ${leg.routeId} has no stops`)
   const direction = first.slice(-1)
   if (direction !== 'N' && direction !== 'S') throw new Error(`Ride leg ${legIndex}: stop "${first}" has no N or S suffix`)
-  const points = leg.stops.map((s) => stationOf(ctx, s).pos)
+  const points = leg.stops.map((s) => boardingPoint(s, stationOf(ctx, s).pos))
 
   const { patterns } = ctx
   const sameDirection = ctx.shapes.filter((s) => s.direction === direction)

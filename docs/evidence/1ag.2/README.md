@@ -46,7 +46,17 @@ EL248 follows the entrance pin on the west side of Second Ave. Its inventory
 point is about 29 m north. Neither shaft landing was surveyed. Shared street
 pins make banks converge. Gate positions and intermediate landings are omitted.
 
-Both stops have interior paths to all four street points. The separate map
-track profile cannot match either stop. The Q shapes end about 104 m short
-of the station point (`scripts/lib/trackAlignment.test.ts`), so the drawn route
-stays at street level. The build skips both depth anchors.
+## Terminal approach
+
+Both stops have interior paths to all four street points. The raw GTFS
+approach ends near the island midpoint, about 104 m short of the street
+marker. For the 12 current N, Q and R patterns that serve Q05, the drawn
+line follows the ordinary offset to 200 m before that endpoint, then
+joins the near end of its OSM rail and follows it across the platform.
+Both directions now receive a packed depth anchor.
+
+The street marker and walking coordinates stay unchanged. Train and ride
+projections use the island center, about 3 m along the rail from the GTFS
+endpoint, so the full 183 m train fits on the 186 m platform.
+The station test checks stopped trains and both ends of each platform span
+against the model. The screenshots show static tracks with live trains off.

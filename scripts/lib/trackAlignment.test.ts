@@ -9,7 +9,7 @@ import type { ShapesFile, StationsFile, StopId, TripIndexFile } from '../../src/
 import type { StationInterior } from '../../src/data/stationSchema.ts'
 import { toGround, type Ground } from '../../src/lib/projection.ts'
 import { dropSpurs, trackLine } from '../../src/lib/trackLine.ts'
-import { MITER_LIMIT, TRACK_OFFSET_M } from '../../src/lib/trackOffset.ts'
+import { MITER_LIMIT, offsetPolyline, TRACK_OFFSET_M } from '../../src/lib/trackOffset.ts'
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const shapes = (readJson('../../public/data/shapes.json') as ShapesFile).shapes
@@ -99,10 +99,15 @@ describe('Bedford Av (L08) track alignment', () => {
 })
 
 describe('the track line of every shape', () => {
-  it('is finite, keeps the de-spurred point count, and never runs against its source segment', () => {
+  it('offsets without reversals and only replaces the terminal vertex on 96 St runs', () => {
     for (const s of shapes) {
       const center = dropSpurs(decodeShapePoints(s).map((p) => toGround(p)))
-      const out = trackLine(s, D)
+      const out = offsetPolyline(center, D)
+      const drawn = trackLine(s, D)
+      const stops = patterns[s.id]!.stops
+      if (stops.at(-1) === 'Q05N') expect(drawn.slice(0, -3), s.id).toEqual(out.slice(0, -1))
+      else if (stops[0] === 'Q05S') expect(drawn.slice(3), s.id).toEqual(out.slice(1))
+      else expect(drawn, s.id).toEqual(out)
       expect(out.length, s.id).toBe(center.length)
       for (let i = 0; i < out.length; i++) {
         const moved = dist(out[i]!, center[i]!)
