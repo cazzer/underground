@@ -20,6 +20,7 @@ interface TripExitInput {
   ends: TripEnds
   plan: TripPlanState
   index: IndexLoad
+  overrides: ReadonlyMap<string, ExitChoice> | null
   ene: EneInput
   nowS: number
   /** The journey the map draws the way out of: the opened one, else the first. */
@@ -77,7 +78,7 @@ const isLayer = (l: StreetLayer | null | undefined): l is StreetLayer => l !== n
  * shard still loading leaves the other stops' lines in place; the exit never changes after it is drawn (a graph past
  * its deadline is ignored). With no destination every stop gets the quickest way out.
  */
-export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allowed, destination, walk }: TripExitInput): TripExit | null {
+export function useTripExit({ open, ends, plan, index, ene, nowS, selected, overrides, allowed, destination, walk }: TripExitInput): TripExit | null {
   const ready = allowed && open && plannable(ends) && plan.status === 'ready' && plan.key === tripKey(ends.from, ends.to)
   const stops = ready && plan.status === 'ready' ? finalRideStops(selectedFirst(plan.journeys, selected)) : []
   // Only the selected journey's own exit draws: one that ends on foot has none, whatever the others do.
@@ -97,7 +98,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
   const outages = joinStationOutages(model?.interior ?? null, ene, nowS)
   const outKey = outages.outIds.join(',')
   // As the station panel: still connecting says nothing; only stale, failed or mismatched data is "unknown".
-  const known = outages.panel.kind !== 'unknown'
+  const known = overrides !== null || outages.panel.kind !== 'unknown'
 
   const first = fileStreets.layer ?? memberStreets.layer
   const second = fileStreets.layer ? memberStreets.layer : null
@@ -112,6 +113,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
     .join(',')
   const choices = useMemo(() => {
     const out = new Map<string, ExitChoice | null>()
+    if (overrides !== null) return overrides
     if (!model || !settled) return out
     const interior = model.interior
     const closed = new Set(outKey === '' ? [] : outKey.split(','))
@@ -130,7 +132,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
     })
     return out
     // `served` is read through stopIdsKey, and `walk` through walkKey.
-  }, [stopIdsKey, model, settled, first, outKey, destX, destZ, walkKey])
+  }, [overrides, stopIdsKey, model, settled, first, outKey, destX, destZ, walkKey])
 
   return useMemo(() => {
     if (!model || !interiorId || served.length === 0 || !settled) return null

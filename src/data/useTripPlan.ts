@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import type { RouteAccessPolicy } from '../lib/route/types'
 import type { RealtimeSnapshot } from './realtime'
 import type { TripLookup } from '../lib/realtime/tripLookup'
 import { orderJourneys, plannable, tripKey, tripNowS, type TripEnds, type TripPlanState, type TripTrigger } from '../lib/tripView'
@@ -27,6 +28,8 @@ interface LiveSource {
  * The router and its timetable loaders are a separate chunk, fetched the first time a trip is planned or the panel
  * opens, so the map's startup bundle never carries them.
  */
+const IDLE: TripPlanState = { status: 'idle' }
+
 const router = () => import('./planTrip')
 
 /**
@@ -44,8 +47,11 @@ export function useTripPlan(
   covered: boolean,
   sourceRef: RefObject<LiveSource | null>,
   snapshot: RealtimeSnapshot | null,
+  access: RouteAccessPolicy | null,
 ): TripPlan {
-  const [state, setState] = useState<TripPlanState>({ status: 'idle' })
+  const [settled, setSettled] = useState<{ plan: TripPlanState; access: RouteAccessPolicy | null } | null>(null)
+  const state: TripPlanState = settled?.access === access ? settled.plan : IDLE
+  const setState = useCallback((plan: TripPlanState) => setSettled({ plan, access }), [access])
   const [showLoading, setShowLoading] = useState(false)
   const [retries, setRetries] = useState(0)
   const requestId = useRef(0)
@@ -67,7 +73,7 @@ export function useTripPlan(
       try {
         const m = await router()
         try {
-          const { journeys, sameStation, overlay } = await m.planTripBetween(stations, a, b, atS, src ? { snapshot: src.snapshot, lookup: src.lookup } : null)
+          const { journeys, sameStation, overlay } = await m.planTripBetween(stations, a, b, atS, src ? { snapshot: src.snapshot, lookup: src.lookup } : null, access ? { access } : undefined)
           if (id !== requestId.current) return
           setState({ status: 'ready', key: k, attempt: attempt.current, trigger: why, atS, journeys: orderJourneys(journeys), sameStation, overlay })
         } catch (e) {
@@ -87,14 +93,14 @@ export function useTripPlan(
         setState({ status: 'error', message: e instanceof Error ? e.message : String(e), key: k, attempt: attempt.current, trigger: why })
       }
     },
-    [stations, nowS, sourceRef],
+    [stations, nowS, sourceRef, access, setState],
   )
 
   // A new pair, a retry or opening the panel: a fresh run the visitor will hear about.
   useEffect(() => {
     if (!open || key === null || from === null || to === null) {
       requestId.current++
-      setState({ status: 'idle' })
+      setState(IDLE)
       return
     }
     attempt.current++
@@ -102,7 +108,7 @@ export function useTripPlan(
     trigger.current = 'ends'
     setState({ status: 'loading', key })
     void run(from, to, why)
-  }, [open, key, from, to, retries, run])
+  }, [open, key, from, to, retries, run, setState])
 
   // Refresh while the panel is in front. When a train panel or notice goes, the times may be old: replan at once.
   const ready = state.status === 'ready'
@@ -147,6 +153,6 @@ export function useTripPlan(
   }, [])
 
   // A plan for other ends (the pair just changed) is not shown.
-  const plan: TripPlanState = state.status === 'idle' || (key !== null && state.key === key) ? state : { status: 'idle' }
+  const plan: TripPlanState = open && (state.status === 'idle' || (key !== null && state.key === key)) ? state : IDLE
   return { plan, showLoading, retry }
 }

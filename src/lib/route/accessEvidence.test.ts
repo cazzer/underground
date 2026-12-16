@@ -45,15 +45,21 @@ describe('step-free evidence', () => {
     })
     expect([...closed.entry.keys()]).toEqual(['L03N', 'L03S'])
     expect([...closed.exit.keys()]).toEqual(['L03N', 'L03S'])
+    expect(closed.entryAvailability.get('L08N')).toEqual({ status: 'blocked' })
+    expect(closed.exitAvailability.get('L08S')).toEqual({ status: 'blocked' })
     for (const ene of [
       { ...fresh, snapshot: null },
       { ...fresh, snapshot: { ...fresh.snapshot!, generatedAt: nowS - ENE_MAX_AGE_S - 1 } },
       { ...fresh, schemaMismatch: true },
       { ...fresh, byCode: null },
       { ...fresh, snapshot: { ...fresh.snapshot!, dropped: 1 } },
+      { ...fresh, snapshot: { ...fresh.snapshot!, generatedAt: nowS + 300 } },
     ]) {
-      expect(build(ene).entry.size).toBe(0)
-      expect(build(ene).exit.size).toBe(0)
+      const result = build(ene)
+      expect(result.entry.size).toBe(0)
+      expect(result.exit.size).toBe(0)
+      expect(result.entryAvailability.get('L08N')).toEqual({ status: 'unknown', reason: 'elevator' })
+      expect(result.exitAvailability.get('L08S')).toEqual({ status: 'unknown', reason: 'elevator' })
     }
   })
 
@@ -64,6 +70,9 @@ describe('step-free evidence', () => {
     ]) {
       expect(build(fresh, { streetEvidence: [{ ...path, ...change }] }).entry.size).toBe(0)
     }
+    const absent = build(fresh, { interiors: new Map(), streetEvidence: [{ ...path, direction: 'entry' }] })
+    expect(absent.entryAvailability.get(path.stopId)).toEqual({ status: 'unknown', reason: 'topology' })
+    expect(absent.exitAvailability.has(path.stopId)).toBe(false)
     expect(build(fresh, { hasStreetLeg: true }).entry.size).toBe(0)
   })
 

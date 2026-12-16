@@ -1,4 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { FEATURES } from '../config'
+import { useAccessEvidence } from '../data/useAccessEvidence'
+import type { EneInput } from './live/eneJoin'
+import type { AccessEvidence } from './route/accessEvidence'
+import { pilotCovers, stepFreeNote } from './tripAccess'
 import { useTripPlan } from '../data/useTripPlan'
 import type { StationsFile } from '../data/schema'
 import type { ArrivalsSource } from './live/arrivals'
@@ -34,6 +39,9 @@ interface TripValue {
   places: TripPlaces
   plan: TripPlanState
   showLoading: boolean
+  access: AccessEvidence | null
+  setStepFree: (enabled: boolean) => void
+  accessNote: string | null
   /** Opens or closes the panel; `start` opens it on new ends. */
   setOpen: (open: boolean) => void
   /** Sets both ends and their notes and opens the panel (a directions pick, `directionsTrip`); `fixStation` is the end
@@ -83,6 +91,7 @@ interface TripProviderProps {
   stations: StationsFile
   /** The latest live snapshot's clock; null before one arrives (the trip then leaves by the device clock). */
   arrivals: ArrivalsSource | null
+  ene: EneInput
   children: ReactNode
 }
 
@@ -96,7 +105,7 @@ const TripContext = createContext<TripValue | null>(null)
  * session (closing the panel keeps the ends); nothing goes to the URL, history or storage. It also holds which journey of
  * the plan is opened (reset when the panel closes), so the map and the panel agree on it.
  */
-export function TripProvider({ stations, arrivals, children }: TripProviderProps) {
+export function TripProvider({ stations, arrivals, ene, children }: TripProviderProps) {
   const [open, setOpenState] = useState(false)
   const [ends, setEnds] = useState<TripEnds>({ from: null, to: null })
   const [places, setPlaces] = useState<TripPlaces>({ from: null, to: null })
@@ -119,7 +128,16 @@ export function TripProvider({ stations, arrivals, children }: TripProviderProps
   }, [arrivals])
   // A train panel or the gone notice in front of the trip panel: it stops refreshing until they go.
   const { selectedSummary, notice } = useTrainSelection()
-  const { plan, showLoading, retry } = useTripPlan(stations, ends, open, selectedSummary !== null || notice !== null, sourceRef, arrivals?.snapshot ?? null)
+  const [stepFree, setStepFree] = useState(false)
+  const enabled = FEATURES.navigation && stepFree
+  const hasStreetLeg = places.from !== null || places.to !== null || fixEnd !== null
+  const coveredStations = pilotCovers(ends, membersOf)
+  const evidence = useAccessEvidence(enabled && open && coveredStations, hasStreetLeg, ene, arrivals?.offsetS ?? null)
+  const access = enabled ? evidence : null
+  const accessNote = access && stepFreeNote(ends, hasStreetLeg, coveredStations, membersOf, access)
+  const { plan, showLoading, retry } = useTripPlan(
+    stations, ends, open && accessNote === null, selectedSummary !== null || notice !== null, sourceRef, arrivals?.snapshot ?? null, access?.policy ?? null,
+  )
 
   const keys = useMemo(() => (plan.status === 'ready' ? journeyKeys(plan.journeys) : []), [plan])
   const planKey = plan.status === 'ready' ? plan.key : null
@@ -225,6 +243,9 @@ export function TripProvider({ stations, arrivals, children }: TripProviderProps
       places,
       plan,
       showLoading,
+      access,
+      accessNote,
+      setStepFree,
       setOpen,
       start,
       setEnd,
@@ -244,7 +265,7 @@ export function TripProvider({ stations, arrivals, children }: TripProviderProps
       fixStation,
       fixEnd,
     }),
-    [fixStation, fixEnd, stepEnds, activeStep, activeStepLead, stepTo, endStep, open, ends, places, plan, showLoading, setOpen, start, setEnd, swap, retry, selection, selectedJourney, openJourney, backToList, dropped, dropNoteFor, planKey],
+    [access, accessNote, fixStation, fixEnd, stepEnds, activeStep, activeStepLead, stepTo, endStep, open, ends, places, plan, showLoading, setOpen, start, setEnd, swap, retry, selection, selectedJourney, openJourney, backToList, dropped, dropNoteFor, planKey],
   )
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>
 }

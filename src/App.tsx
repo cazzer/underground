@@ -42,10 +42,11 @@ interface MapViewProps {
   /** useNetwork's bands, found after the first paint. */
   bands: Promise<BandedShapes>
   live: ReturnType<typeof useLive>
+  ene: ReturnType<typeof useEne>
 }
 
 /** The map and its HUD; owns the focused station's interior load. */
-function MapView({ network, bands, live }: MapViewProps) {
+function MapView({ network, bands, live, ene }: MapViewProps) {
   const { focusedId, flyToPoint } = useFocus()
   const banded = useBands(bands)
   const paths = banded?.shapes ?? network.shapes
@@ -69,7 +70,6 @@ function MapView({ network, bands, live }: MapViewProps) {
   const here = placement && { ground: placement.ground, accuracyM: placement.accuracyM }
   const model = interior.load.status === 'ready' ? interior.load.model : null
   // Elevators and escalators out of service at the loaded interior; `closedForRouting(outages)` is the step-free routing's input.
-  const ene = useEne(ENE_URL)
   const nowS = eneNowS(live.arrivals?.offsetS ?? null, performance.now(), Date.now())
   const interiorOutages = joinStationOutages(model?.interior ?? null, ene, nowS)
   // The panel also names machines only the equipment index lists (loaded on the first focus); drawing and routing stay the interior's.
@@ -99,7 +99,7 @@ function MapView({ network, bands, live }: MapViewProps) {
   const routeShown = route !== null && (route.kind === 'change' ? front === 'changes' : front === 'trip')
   const names = useMemo(() => tripNamesOf(network), [network])
   // The changes of trains inside hand-authored complexes: described in the trip panel, drawn in their interiors.
-  const tripTransfers = useTripTransfers({ open: trip.open, ends: trip.ends, plan: trip.plan, index: interior.index, ene, nowS, names, selected: trip.selectedJourney })
+  const tripTransfers = useTripTransfers({ open: trip.open, ends: trip.ends, plan: trip.plan, index: interior.index, ene, nowS, names, selected: trip.selectedJourney, access: trip.access })
   const tripLines = useMemo(
     () => ({ exits: tripExit?.lines ?? null, transfers: tripTransfers.lines, index: interior.index, boards: tripBoard?.lines ?? null, placeWalks, walkCues }),
     [tripExit?.lines, tripTransfers.lines, interior.index, tripBoard?.lines, placeWalks, walkCues],
@@ -195,6 +195,7 @@ function MapView({ network, bands, live }: MapViewProps) {
 
 export function App() {
   const { load, retry } = useNetwork()
+  const ene = useEne(load.status === 'ready' ? ENE_URL : null)
   const live = useLive(
     load.status === 'ready' ? load.files : null,
     load.status === 'ready' ? load.network.trackOffsetM : 0,
@@ -205,9 +206,9 @@ export function App() {
       {load.status === 'ready' ? (
         <FocusProvider groups={load.network.groupById}>
           <TrainSelectionProvider layer={live.layer} network={load.network}>
-            <TripProvider stations={load.files.stations} arrivals={live.arrivals}>
+            <TripProvider stations={load.files.stations} arrivals={live.arrivals} ene={ene}>
               <PanelCollapseProvider>
-                <MapView network={load.network} bands={load.bands} live={live} />
+                <MapView network={load.network} bands={load.bands} live={live} ene={ene} />
               </PanelCollapseProvider>
             </TripProvider>
           </TrainSelectionProvider>

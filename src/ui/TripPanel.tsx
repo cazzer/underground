@@ -68,7 +68,7 @@ interface TripPanelProps {
  * `TripAnnouncer`; the visible message under the ends is hidden from assistive tech to match.
  */
 export function TripPanel({ network, arrivals, locate, covered, headingRef, focusRequest, onClose, lines, focusSiblings, ref }: TripPanelProps) {
-  const { ends, places, plan, showLoading, setEnd, swap, retry, selection, openJourney, backToList, dropNoteShown, activeStep, stepTo, fixEnd } = useTrip()
+  const { ends, places, plan, showLoading, setEnd, swap, retry, selection, openJourney, backToList, dropNoteShown, activeStep, stepTo, fixEnd, access, accessNote, setStepFree } = useTrip()
   const { focusedId } = useFocus()
   const { selectTrain } = useTrainSelection()
   const fromSearch = useRef<StationSearchHandle>(null)
@@ -118,7 +118,10 @@ export function TripPanel({ network, arrivals, locate, covered, headingRef, focu
   const placeWalks = selection.view === 'detail' && selection.openedKey !== null ? { key: selection.openedKey, walks: lines.placeWalks } : null
   const views = planViews(plan, tripNowS(arrivals, performance.now(), Date.now()), names, placeWalks)
   const bar = tripBarText(ends, (id) => network.groupById.get(id)?.name ?? id)
-  const message = tripMessage(ends, plan, showLoading)
+  const stepFreeMessage = accessNote ?? (access && plan.status === 'ready' && !plan.sameStation
+    ? plan.journeys.length === 0 ? 'No confirmed step-free trip is available now.' : 'Step-free paths use estimated station geometry.'
+    : null)
+  const message = stepFreeMessage === null ? tripMessage(ends, plan, showLoading) : null
   const placement = markedPlacement(locate.state)
   const loading = plan.status === 'loading'
   return (
@@ -161,6 +164,16 @@ export function TripPanel({ network, arrivals, locate, covered, headingRef, focu
             onSet={setEnd}
             onSwap={swap}
           />
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={access !== null}
+              onChange={(event) => setStepFree(event.currentTarget.checked)}
+              className="accent-current focus-visible:outline-2 focus-visible:outline-focus"
+            />
+            Step-free
+          </label>
+          <div className="text-sm text-ink-dim" role="status">{stepFreeMessage}</div>
           {message !== null && (
             <p aria-hidden="true" className="mt-2 text-sm text-ink-dim">
               {message}
