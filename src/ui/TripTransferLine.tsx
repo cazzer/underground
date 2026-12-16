@@ -1,5 +1,7 @@
 import type { TransferLineView } from '../lib/transferView'
 
+import { IndoorDirections } from './IndoorDirections'
+
 interface TripTransferLineProps {
   view: TransferLineView
 }
@@ -28,6 +30,7 @@ export function TripTransferLine({ view }: TripTransferLineProps) {
         </p>
       )}
       <span className="sr-only">{view.spoken}</span>
+      <IndoorDirections cues={view.cues} />
     </>
   )
 }

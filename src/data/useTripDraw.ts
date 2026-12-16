@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { journeyWalkCues, type JourneyWalkCues } from '../lib/walkCues'
 import type { EneInput } from '../lib/live/eneJoin'
 import type { Network, ShapePath } from '../lib/network'
 import type { PlaceWalkInfos } from '../lib/placeWalk'
@@ -42,6 +44,7 @@ export interface TripDraw {
   route: TripRouteDraw | null
   /** The settled walks to and from the ends' searched places in the panel's words (the drawn journey's). */
   placeWalks: PlaceWalkInfos
+  walkCues: JourneyWalkCues
 }
 
 /**
@@ -82,5 +85,6 @@ export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStatio
   })
   const { placeWalks, places, infos } = usePlaceWalkSpans({ ends: placeEnds, graphs, trip, fromStations, index, exit, board })
   const route = useTripRoute({ network, paths, open, plan, selection, journey: selectedJourney, placeWalks, places })
-  return { exit, board, route, placeWalks: infos }
+  const walkCues = useMemo(() => journeyWalkCues(route), [route])
+  return { exit, board, route, placeWalks: infos, walkCues }
 }

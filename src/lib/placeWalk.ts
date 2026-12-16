@@ -98,6 +98,8 @@ export interface PlaceWalkSpan {
   from: Ground
   to: Ground
   path?: readonly Ground[]
+  /** The routed graph points, excluding straight snap connectors. */
+  streetPath?: readonly Ground[]
   seconds: number
   estimated: boolean
 }
@@ -130,7 +132,7 @@ export function placeWalkSpan({ end, place, viaInterior, interiorOrigin, choice,
     if (choice === undefined) return 'pending'
     if (choice !== null && choice.walk !== null && interiorOrigin !== null) {
       const { walk } = choice
-      if (walk.kind === 'route') return { end, from: walk.points[0]!, to: walk.points.at(-1)!, path: walk.points, seconds: walk.seconds, estimated: false }
+      if (walk.kind === 'route') return { end, from: walk.points[0]!, to: walk.points.at(-1)!, path: walk.points, streetPath: walk.points.slice(1, -1), seconds: walk.seconds, estimated: false }
       const at = { x: interiorOrigin.x + choice.exit.point[0], z: interiorOrigin.z + choice.exit.point[1] }
       const [from, to] = toPlace ? [at, place.place] : [place.place, at]
       return { end, from, to, seconds: walk.seconds, estimated: true }
@@ -141,8 +143,8 @@ export function placeWalkSpan({ end, place, viaInterior, interiorOrigin, choice,
   if (found?.ok) {
     const seconds = found.meters / WALK_SPEED_MPS
     return toPlace
-      ? { end, from: station, to: place.place, path: found.path, seconds, estimated: false }
-      : { end, from: place.place, to: station, path: [...found.path].reverse(), seconds, estimated: false }
+      ? { end, from: station, to: place.place, path: found.path, streetPath: found.streetPath, seconds, estimated: false }
+      : { end, from: place.place, to: station, path: [...found.path].reverse(), streetPath: [...found.streetPath].reverse(), seconds, estimated: false }
   }
   const seconds = straightSeconds(station, place.place)
   return toPlace ? { end, from: station, to: place.place, seconds, estimated: true } : { end, from: place.place, to: station, seconds, estimated: true }

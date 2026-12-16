@@ -3,6 +3,7 @@ import type { StationId } from './schema'
 import { boardLineKey, drawnBoardStop, firstRideStops, type BoardLine } from '../lib/boardView'
 import { chooseEntry, quickestEntry, type BoardChoice, type BoardResult } from '../lib/exitChoice'
 import { exitLineView, type ExitLabel, type StreetSource } from '../lib/exitView'
+import { describeIndoorPath } from '../lib/indoorCues'
 import { stationOfStop } from '../lib/live/arrivals'
 import { joinStationOutages, type EneInput } from '../lib/live/eneJoin'
 import { toGround, type Ground } from '../lib/projection'
@@ -140,13 +141,19 @@ export function useTripBoard({ open, ends, plan, index, ene, nowS, selected, fro
       let line: BoardLine | null = null
       if (choice?.kind === 'board') {
         const view = exitLineView(choice, model.interior, sources, known)
-        if (i === 0 && stop.stopId === drawnStop) mapLabel = view.mapLabel
+        if (i === 0 && stop.stopId === drawnStop) {
+          view.cues = describeIndoorPath(model.interior, choice)
+          mapLabel = view.mapLabel
+        }
         line = { kind: 'path', view }
       } else if (choice?.kind === 'none' && choice.reason === 'no-entrance' && layoutHasNoEntry(model.interior, stop.stopId)) {
         // Only when the layout itself has no way in, not when machines out of service closed every one.
         line = { kind: 'no-entrance' }
       }
-      if (line) for (const id of stop.tripIds) lines.set(boardLineKey(id, stationOfStop(stop.stopId)), line)
+      if (line) for (const id of stop.tripIds) {
+        const key = boardLineKey(id, stationOfStop(stop.stopId))
+        if (!lines.has(key)) lines.set(key, line)
+      }
     })
     const lead = choices.get(served[0]!.stopId)
     const drawn = served[0]!.stopId === drawnStop && lead?.kind === 'board' ? lead : null

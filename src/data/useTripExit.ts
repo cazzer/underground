@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { StationId } from './schema'
 import { chooseExit, quickestExit, type ExitChoice, type ExitResult } from '../lib/exitChoice'
 import { drawnExitStop, exitLineView, finalRideStops, type ExitLabel, type ExitLineView, type StreetSource } from '../lib/exitView'
+import { describeIndoorPath } from '../lib/indoorCues'
 import { stationOfStop } from '../lib/live/arrivals'
 import { joinStationOutages, type EneInput } from '../lib/live/eneJoin'
 import { toGround, type Ground } from '../lib/projection'
@@ -140,8 +141,13 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
       const choice = choices.get(stop.stopId)
       if (!choice) return
       const view = exitLineView(choice, model.interior, sources, known)
-      if (i === 0 && stop.stopId === drawnStop) mapLabel = view.mapLabel
-      for (const id of stop.tripIds) lines.set(id, view)
+      if (i === 0 && stop.stopId === drawnStop) {
+        view.cues = describeIndoorPath(model.interior, choice)
+        mapLabel = view.mapLabel
+      }
+      for (const id of stop.tripIds) {
+        if (!lines.has(id)) lines.set(id, view)
+      }
     })
     return { interiorId, origin: toGround(model.interior.anchor), drawn: served[0]!.stopId === drawnStop ? (choices.get(served[0]!.stopId) ?? null) : null, mapLabel, lines }
     // `served` is read through servedKey: a refresh with the same stops and trips keeps the result.

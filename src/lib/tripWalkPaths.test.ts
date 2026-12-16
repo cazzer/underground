@@ -34,6 +34,7 @@ describe('transferWalkPath', () => {
     const back = transferWalkPath(b, a, 'B', 'A', graphs(['A', ell]))
     if (!there.ok || !back.ok) throw new Error('no path')
     expect(back.path).toEqual([...there.path].reverse())
+    expect(back.streetPath).toEqual([...there.streetPath].reverse())
   })
 
   it('routes in the other station\'s graph when only it is loaded', () => {
@@ -46,10 +47,12 @@ describe('transferWalkPath', () => {
     const stubbed = transferWalkPath(a, off, 'A', 'B', graphs(['A', ell]))
     if (!stubbed.ok) throw new Error('no path')
     expectPath(stubbed.path, [a, at(ell, 40, 0), off])
+    expectPath(stubbed.streetPath, [a, at(ell, 40, 0)])
     const near = at(ell, 40, 0.5)
     const trimmed = transferWalkPath(a, near, 'A', 'B', graphs(['A', ell]))
     if (!trimmed.ok) throw new Error('no path')
     expectPath(trimmed.path, [a, near])
+    expectPath(trimmed.streetPath, [a, at(ell, 40, 0)])
   })
 
   it('fails with a reason with no graph loaded, a station off the graph, or a detour past 2.5x', () => {
