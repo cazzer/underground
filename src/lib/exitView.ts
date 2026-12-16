@@ -44,6 +44,7 @@ export interface ExitLineView {
   /** The dim line under it, parts joined " · "; null when there is nothing to add. */
   note: string | null
   spoken: string
+  cues?: readonly string[]
 }
 
 const COMPASS8 = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'] as const

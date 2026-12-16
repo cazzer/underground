@@ -44,7 +44,11 @@ function ShowTrain({ leg, routeName, drawn, onShowTrain }: ShowTrainProps) {
   )
 }
 
-function WalkDirections({ cues }: { cues?: readonly WalkCue[] }) {
+interface WalkDirectionsProps {
+  cues?: readonly WalkCue[]
+}
+
+function WalkDirections({ cues }: WalkDirectionsProps) {
   if (!cues?.length) return null
   return (
     <ol aria-label="Street directions" className="list-decimal space-y-1 pl-5 pt-1">

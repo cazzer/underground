@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { StationInterior } from './stationSchema'
 import type { StationPathDraw } from '../lib/interiorPath'
 import { chooseTransfer, type TransferChoice } from '../lib/interiorTransfer'
+import { describeIndoorPath } from '../lib/indoorCues'
 import { stationOfStop } from '../lib/live/arrivals'
 import { joinStationOutages, type EneInput } from '../lib/live/eneJoin'
 import { journeyTransferDraws, transferLegs, transferLineView, type TransferLeg, type TransferLineView } from '../lib/transferView'
@@ -94,18 +95,25 @@ export function useTripTransfers({ open, ends, plan, index, ene, nowS, names, se
   return useMemo(() => {
     if (kept.length === 0) return NONE
     const known = new Map(knownKey.split(',').map((e) => e.split('=') as [string, string]))
+    const drawnKeys = new Set<string>()
+    const drawn = journeyTransferDraws(kept, new Set(drawKey === '' ? [] : drawKey.split(',')), (leg) => {
+      const choice = choices.get(`${leg.fromStop}>${leg.toStop}`) ?? null
+      if (choice?.connectorIds.length) drawnKeys.add(leg.key)
+      return choice
+    })
     const lines = new Map<string, TransferLineView>()
     for (const leg of kept) {
       const choice = choices.get(`${leg.fromStop}>${leg.toStop}`)
       if (!choice) continue
       const interior = models.get(leg.file)!.interior
       try {
-        lines.set(leg.key, transferLineView(choice, interior, names.route(leg.nextRouteId), known.get(leg.file) === 'true'))
+        const view = transferLineView(choice, interior, names.route(leg.nextRouteId), known.get(leg.file) === 'true')
+        if (drawnKeys.has(leg.key)) view.cues = describeIndoorPath(interior, choice)
+        lines.set(leg.key, view)
       } catch (err) {
         console.error(`Couldn't describe the transfer from ${leg.fromStop} to ${leg.toStop}`, err)
       }
     }
-    const drawn = journeyTransferDraws(kept, new Set(drawKey === '' ? [] : drawKey.split(',')), (leg) => choices.get(`${leg.fromStop}>${leg.toStop}`) ?? null)
     return { drawn, lines }
     // `kept` is read through keptKey.
   }, [keptKey, choices, models, knownKey, names, drawKey])
