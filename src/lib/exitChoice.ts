@@ -107,7 +107,9 @@ function stationOf(interior: StationInterior, stopId: StopId): StationId {
   return interior.memberStationIds?.includes(parent) ? parent : interior.stationId
 }
 
-type QuickestInput = Omit<ExitChoiceInput, 'destination' | 'walk'>
+type QuickestInput = Omit<ExitChoiceInput, 'destination' | 'walk'> & {
+  acceptRoute?: (route: InStationRoute) => boolean
+}
 
 /** The chosen route as an `ExitChoice`, with its walk outside (none for the quickest way out). */
 function choiceOf(input: QuickestInput, chosen: InStationRoute, outside: Pick<ExitChoice, 'walk' | 'destination' | 'totalS'>): ExitChoice {
@@ -155,8 +157,9 @@ export function chooseExit(input: ExitChoiceInput): ExitResult {
 export function quickestExit(input: QuickestInput): ExitResult {
   const routes = routesToStreet(input.interior, input.stopId, { stepFree: input.stepFree === true, closed: input.closed })
   if (routes === null) return { kind: 'none', reason: 'no-track' }
-  if (routes.length === 0) return { kind: 'none', reason: 'no-exit' }
-  return choiceOf(input, routes[0]!, { walk: null, destination: null, totalS: routes[0]!.seconds })
+  const route = input.acceptRoute ? routes.find(input.acceptRoute) : routes[0]
+  if (!route) return { kind: 'none', reason: 'no-exit' }
+  return choiceOf(input, route, { walk: null, destination: null, totalS: route.seconds })
 }
 
 /**
@@ -167,8 +170,9 @@ export function quickestExit(input: QuickestInput): ExitResult {
 export function quickestEntry(input: QuickestInput): BoardResult {
   const routes = routesFromStreet(input.interior, input.stopId, { stepFree: input.stepFree === true, closed: input.closed })
   if (routes === null) return { kind: 'none', reason: 'no-track' }
-  if (routes.length === 0) return { kind: 'none', reason: 'no-entrance' }
-  const choice = choiceOf(input, routes[0]!, { walk: null, destination: null, totalS: routes[0]!.seconds })
+  const route = input.acceptRoute ? routes.find(input.acceptRoute) : routes[0]
+  if (!route) return { kind: 'none', reason: 'no-entrance' }
+  const choice = choiceOf(input, route, { walk: null, destination: null, totalS: route.seconds })
   return { ...choice, kind: 'board', walk: null, destination: null, origin: null }
 }
 

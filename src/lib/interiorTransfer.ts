@@ -102,9 +102,9 @@ export function transferRoute(interior: StationInterior, fromStop: StopId, toSto
 }
 
 /** The quickest transfer, and a step-free one when the quickest has steps. Closed connectors are left out of both. */
-export function chooseTransfer(input: { interior: StationInterior; fromStop: StopId; toStop: StopId; closed?: ReadonlySet<string> }): TransferResult {
-  const { interior, fromStop, toStop, closed } = input
-  const shortest = transferRoute(interior, fromStop, toStop, { closed })
+export function chooseTransfer(input: { interior: StationInterior; fromStop: StopId; toStop: StopId } & TransferOptions): TransferResult {
+  const { interior, fromStop, toStop, closed, stepFree } = input
+  const shortest = transferRoute(interior, fromStop, toStop, { closed, stepFree })
   if (shortest === 'no-track') return { kind: 'none', reason: 'no-track' }
   if (shortest === null) return { kind: 'none', reason: 'no-route' }
   const found = (r: TransferRoute | 'no-track' | null): TransferRoute | null => (r === null || r === 'no-track' ? null : r)
