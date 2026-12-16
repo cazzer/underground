@@ -7,6 +7,7 @@ import type { TripRouteDraw } from '../lib/tripLineBuffers'
 import type { TripEnd, TripPlaces } from '../lib/trip'
 import type { TripSelection } from '../lib/tripSelection'
 import type { TripEnds, TripPlanState } from '../lib/tripView'
+import type { AccessEvidence } from '../lib/route/accessEvidence'
 import type { TripJourney } from '../lib/route/plan'
 import type { IndexLoad } from './interiorLoad'
 import { usePlaceEnds, usePlaceWalkGraphs, usePlaceWalkSpans } from './usePlaceWalks'
@@ -20,6 +21,7 @@ interface TripDrawInput {
   paths: readonly ShapePath[]
   /** The parts of `useTrip()` the map's trip drawing reads. */
   trip: {
+    access: AccessEvidence | null
     open: boolean
     ends: TripEnds
     places: TripPlaces
@@ -55,7 +57,7 @@ export interface TripDraw {
  * from a searched place (see `usePlaceEnds`): the location fix is never read here.
  */
 export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStations }: TripDrawInput): TripDraw {
-  const { open, ends, plan, selection, selectedJourney, fixEnd } = trip
+  const { access, open, ends, plan, selection, selectedJourney, fixEnd } = trip
   const placeEnds = usePlaceEnds(network, trip)
   const graphs = usePlaceWalkGraphs(placeEnds)
   const exit = useTripExit({
@@ -67,6 +69,7 @@ export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStatio
     nowS,
     selected: selectedJourney,
     allowed: fixEnd !== 'to',
+    overrides: access?.exit ?? null,
     destination: placeEnds.to?.place ?? null,
     walk: graphs.to,
   })
@@ -80,6 +83,7 @@ export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStatio
     selected: selectedJourney,
     fromStations,
     allowed: fixEnd !== 'from',
+    overrides: access?.entry ?? null,
     origin: placeEnds.from?.place ?? null,
     walk: graphs.from,
   })

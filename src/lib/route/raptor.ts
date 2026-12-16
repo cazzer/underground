@@ -1,8 +1,8 @@
 import type { StationId } from '../../data/schema'
 import { journeys } from './journey'
-import { fillEgress, seedRound, type Work } from './seed'
+import { accessSeconds, fillEgress, seedRound, type Work } from './seed'
 import { stopsOfStations } from './stops'
-import { NO_TIME, type Journey, type Labels, type Pattern, type RouteOptions, type Timetable } from './types'
+import { NO_TIME, type Journey, type Labels, type Pattern, type RouteAccessPolicy, type RouteOptions, type Timetable } from './types'
 
 const NO_POS = 0x7fffffff
 export const DEFAULT_MAX_TRANSFERS = 4
@@ -99,17 +99,20 @@ function scanRound(tt: Timetable, labels: Labels, work: Work, k: number): boolea
 }
 
 /** Walk on from every stop reached this round: its change time, or a transfer to another station. */
-function relaxFootpaths(tt: Timetable, labels: Labels, work: Work, k: number): boolean {
-  const { footStart, footTo, footS } = tt.stops
+function relaxFootpaths(tt: Timetable, labels: Labels, work: Work, k: number, access?: RouteAccessPolicy): boolean {
+  const { footStart, footTo, footS, stopIds } = tt.stops
   const n = labels.nStops
   const base = k * n
   let any = false
   for (let p = 0; p < n; p++) {
     if (!work.arrMarked[p]) continue
     work.arrMarked[p] = 0
+    const transfers = access?.transferS.get(stopIds[p]!)
     for (let e = footStart[p]!; e < footStart[p + 1]!; e++) {
       const q = footTo[e]!
-      const t = labels.arrT[base + p]! + footS[e]!
+      const seconds = access ? accessSeconds(transfers?.get(stopIds[q]!)) : 0
+      if (seconds === NO_TIME) continue
+      const t = labels.arrT[base + p]! + Math.max(footS[e]!, seconds)
       if (t < labels.readyT[base + q]! && t < work.targetBest) {
         labels.readyT[base + q] = t
         labels.readyFrom[base + q] = p
@@ -150,13 +153,13 @@ export function route(
     firstPos: new Int32Array(tt.patterns.length),
     targetBest: NO_TIME,
   }
-  fillEgress(tt, labels, toStops)
-  seedRound(tt, labels, work, fromStops, toStops)
+  fillEgress(tt, labels, toStops, opts.access)
+  seedRound(tt, labels, work, fromStops, toStops, opts.access)
   for (let k = 1; k <= rides; k++) {
     const base = k * nStops
     for (const a of [labels.readyT, labels.readyFrom, labels.readyRound]) a.copyWithin(base, base - nStops, base)
     if (!scanRound(tt, labels, work, k) || k === rides) break
-    if (!relaxFootpaths(tt, labels, work, k)) break
+    if (!relaxFootpaths(tt, labels, work, k, opts.access)) break
   }
-  return journeys(tt, labels)
+  return journeys(tt, labels, opts.access)
 }

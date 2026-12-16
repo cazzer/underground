@@ -6,6 +6,7 @@ import { describeIndoorPath } from '../lib/indoorCues'
 import { stationOfStop } from '../lib/live/arrivals'
 import { joinStationOutages, type EneInput } from '../lib/live/eneJoin'
 import { journeyTransferDraws, transferLegs, transferLineView, type TransferLeg, type TransferLineView } from '../lib/transferView'
+import { ACCESS_INTERIOR_IDS, type AccessEvidence } from '../lib/route/accessEvidence'
 import type { TripJourney } from '../lib/route/plan'
 import { plannable, tripKey, type TripEnds, type TripNames, type TripPlanState } from '../lib/tripView'
 import { authoredInteriorIds, interiorIdOf, type IndexLoad } from './interiorLoad'
@@ -13,6 +14,7 @@ import { useInteriorModels } from './useStationInterior'
 
 interface TripTransfersInput {
   /** The trip panel is open (covered by a train panel or not). */
+  access: AccessEvidence | null
   open: boolean
   ends: TripEnds
   plan: TripPlanState
@@ -52,10 +54,10 @@ const NONE: TripTransfers = { drawn: [], lines: new Map() }
  * rebuilt only when the stops, a model or the machines out change (string keys), so refreshes keep the drawn paths.
  * Every journey's changes get a line; only the selected journey's change is drawn.
  */
-export function useTripTransfers({ open, ends, plan, index, ene, nowS, names, selected }: TripTransfersInput): TripTransfers {
+export function useTripTransfers({ open, ends, plan, index, ene, nowS, names, selected, access }: TripTransfersInput): TripTransfers {
   const ready = open && plannable(ends) && plan.status === 'ready' && plan.key === tripKey(ends.from, ends.to)
   const legs = ready && plan.status === 'ready' ? transferLegs(plan.journeys, names.station) : []
-  const authoredKey = ready ? authoredInteriorIds(index).join(',') : ''
+  const authoredKey = ready ? (access ? ACCESS_INTERIOR_IDS : authoredInteriorIds(index)).join(',') : ''
   const models = useInteriorModels(useMemo(() => (authoredKey === '' ? [] : authoredKey.split(',')), [authoredKey]))
   const fileOf = (stop: string): string | null => interiorIdOf(stationOfStop(stop), index)
   const kept: (TransferLeg & { file: string })[] = []
@@ -86,11 +88,14 @@ export function useTripTransfers({ open, ends, plan, index, ene, nowS, names, se
     for (const leg of kept) {
       const pair = `${leg.fromStop}>${leg.toStop}`
       if (out.has(pair)) continue
-      out.set(pair, safely(models.get(leg.file)!.interior, leg.fromStop, leg.toStop, closedOf.get(leg.file) ?? new Set()))
+      const choice = access
+        ? access.transfer.get(leg.fromStop)?.get(leg.toStop) ?? null
+        : safely(models.get(leg.file)!.interior, leg.fromStop, leg.toStop, closedOf.get(leg.file) ?? new Set())
+      out.set(pair, choice)
     }
     return out
     // `kept` is read through keptKey.
-  }, [keptKey, models, outKey])
+  }, [access, keptKey, models, outKey])
 
   return useMemo(() => {
     if (kept.length === 0) return NONE

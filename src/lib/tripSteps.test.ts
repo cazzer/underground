@@ -55,6 +55,13 @@ describe('journeyItinerary', () => {
     ])
   })
 
+  it('labels the train alighting time explicitly when the summary gives street times', () => {
+    const rows = journeyItinerary([ride('L', BEDFORD, UNION_OFF)], ctx({ streetTimes: true }))
+    const alight = steps(rows).at(-1)!
+    expect(alight.text).toBe('Get off 8:12 at 14 St-Union Sq')
+    expect(alight.spoken).toContain('get off the train at 14 St-Union Sq, 8:12')
+  })
+
   it('says when a ride gets off, except before the Exit step, which has the time', () => {
     const rows = journeyItinerary(withChange, ctx())
     expect(rows.filter((r) => r.kind === 'leg').map((r) => r.kind === 'leg' && r.showOff)).toEqual([true, false])

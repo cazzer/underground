@@ -134,6 +134,7 @@ export function JourneyLegs({ network, view, drawnKeys, onShowTrain, exits, tran
   const firstRide = view.legs.find((l): l is RideLegView => l.kind === 'ride')
   const board = firstRide ? (boards?.get(boardLineKey(firstRide.tripId, firstRide.board.stationId)) ?? null) : null
   const ctx: StepContext = {
+    streetTimes: view.streetTimes,
     layoutOf,
     routeName: (id) => network.routeById.get(id)?.shortName ?? id,
     routeSpoken: (id) => routeSpokenName(network.routeById.get(id)?.shortName ?? id),

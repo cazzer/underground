@@ -1,4 +1,4 @@
-import { NO_TIME, type Journey, type Labels, type Leg, type RideLeg, type Timetable, type WalkLeg } from './types'
+import { NO_TIME, type Journey, type Labels, type Leg, type RideLeg, type RouteAccessPolicy, type Timetable, type WalkLeg } from './types'
 
 function walkLeg(tt: Timetable, from: number, to: number, startS: number, durationS: number): WalkLeg {
   const { stopIds, stationOfStop } = tt.stops
@@ -73,7 +73,6 @@ function rides(tt: Timetable, labels: Labels, k: number): Leg[] {
 }
 
 const legStart = (leg: Leg): number => (leg.kind === 'ride' ? leg.departS : leg.startS)
-const legEnd = (leg: Leg): number => (leg.kind === 'ride' ? leg.arriveS : leg.endS)
 
 /** `a` is no worse than `b` on both axes and better on one. */
 const dominates = (a: Journey, b: Journey): boolean =>
@@ -81,15 +80,20 @@ const dominates = (a: Journey, b: Journey): boolean =>
 
 /** One journey per round that beat every earlier round, minus any that another dominates (a walk and a single
  *  ride both count 0 transfers): ascending transfers, descending arrival. */
-export function journeys(tt: Timetable, labels: Labels): Journey[] {
+export function journeys(tt: Timetable, labels: Labels, policy?: RouteAccessPolicy): Journey[] {
   const all: Journey[] = []
   for (let k = 0; k <= labels.rounds; k++) {
     if (labels.targetS[k]! >= NO_TIME) continue
     const legs = k === 0 ? walkOnly(tt, labels) : rides(tt, labels, k)
+    const first = legs[0]!
+    const access = policy && first.kind === 'ride'
+      ? { entryS: policy.entryS.get(first.boardStop)!, exitS: labels.egressS[labels.targetStop[k]!]! }
+      : undefined
     const rideCount = legs.filter((l) => l.kind === 'ride').length
     all.push({
-      departS: legStart(legs[0]!),
-      arriveS: legEnd(legs[legs.length - 1]!),
+      departS: legStart(first) - (access?.entryS ?? 0),
+      arriveS: labels.targetS[k]!,
+      ...(access && { access }),
       transfers: Math.max(0, rideCount - 1),
       legs,
     })

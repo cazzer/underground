@@ -7,7 +7,7 @@ import { useTrip } from '../lib/trip'
 import { isTripEnd } from '../lib/tripEnds'
 import { shouldAnnounceOnMap } from '../lib/tripOnMap'
 import { droppedNote } from '../lib/tripSelection'
-import { planViews, shouldAnnounceTrip, tripAnnounceId, tripAnnouncement, tripMessage, tripNamesOf, tripNowS } from '../lib/tripView'
+import { planViews, shouldAnnounceTrip, stepFreePlanMessage, tripAnnounceId, tripAnnouncement, tripMessage, tripNamesOf, tripNowS } from '../lib/tripView'
 
 /** A gap between clearing the region and refilling it, so the same sentence twice is spoken twice. */
 const REFILL_MS = 80
@@ -30,11 +30,12 @@ interface TripAnnouncerProps {
  * changing.
  */
 export function TripAnnouncer({ network, arrivals, covered, focusSiblings }: TripAnnouncerProps) {
-  const { open, ends, plan, dropped, activeStep, activeStepLead, stepEnds } = useTrip()
+  const { open, ends, plan, dropped, activeStep, activeStepLead, stepEnds, access, accessNote } = useTrip()
   const { focusedId } = useFocus()
   const [text, setText] = useState('')
   const lastId = useRef<string | null>(null)
   const lastEnds = useRef('')
+  const lastStepFreeMessage = useRef<string | null>(null)
   const wasOpen = useRef(false)
   const refill = useRef(0)
   const lastFocused = useRef<string | null>(focusedId)
@@ -48,12 +49,16 @@ export function TripAnnouncer({ network, arrivals, covered, focusSiblings }: Tri
     if (next) refill.current = window.setTimeout(() => setText(next), REFILL_MS)
   }
 
+  const stepFreeMessage = stepFreePlanMessage(plan, access !== null, accessNote)
+
   useEffect(() => {
     const endsKey = `${ends.from}>${ends.to}`
     const opened = open && !wasOpen.current
     const endsChanged = endsKey !== lastEnds.current
     wasOpen.current = open
     lastEnds.current = endsKey
+    const messageChanged = stepFreeMessage !== lastStepFreeMessage.current
+    lastStepFreeMessage.current = open ? stepFreeMessage : null
     if (!open) {
       lastId.current = null
       say(null)
@@ -61,7 +66,9 @@ export function TripAnnouncer({ network, arrivals, covered, focusSiblings }: Tri
     }
     if (plan.status === 'idle') {
       // Opening says nothing more than the heading does; changing the ends to something unplannable says why.
-      say(!opened && endsChanged ? tripMessage(ends, plan, false) : null)
+      if (stepFreeMessage !== null) {
+        if (messageChanged || endsChanged) say(stepFreeMessage)
+      } else say(!opened && endsChanged ? tripMessage(ends, plan, false) : null)
       return
     }
     if (plan.status === 'loading') {
@@ -69,13 +76,13 @@ export function TripAnnouncer({ network, arrivals, covered, focusSiblings }: Tri
       return
     }
     settledAt.current = performance.now()
-    if (shouldAnnounceTrip(plan, lastId.current)) {
+    if (shouldAnnounceTrip(plan, lastId.current) || (stepFreeMessage !== null && messageChanged)) {
       lastId.current = tripAnnounceId(plan)
       const names = tripNamesOf(network)
-      say(tripAnnouncement(ends, plan, planViews(plan, tripNowS(arrivals, performance.now(), Date.now()), names)))
+      say(tripAnnouncement(ends, plan, planViews(plan, tripNowS(arrivals, performance.now(), Date.now()), names), stepFreeMessage))
     } else if (endsChanged) say(null)
     // The plan answers the ends; it is what settles, so it is the trigger.
-  }, [open, plan, ends.from, ends.to])
+  }, [open, plan, ends.from, ends.to, stepFreeMessage])
 
   // The journey the visitor had open left a refreshed plan: said once, whatever view shows now (even a collapsed bar).
   useEffect(() => {
