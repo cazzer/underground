@@ -1,0 +1,33 @@
+{
+  "stationId": "D32",
+  "fetchedAt": "2026-12-16T04:48:24.088Z",
+  "osm": {
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "query": "[out:json][timeout:60];way(id:427044418,427044421);out geom meta;",
+    "baseTimestamp": "2026-12-16T04:46:53Z",
+    "ways": [
+      {"id":427044418,"version":14,"timestamp":"2026-10-26T15:47:45Z","tags":{"level":"1","name":"Avenue H","railway":"platform"},"ring":[[40.630123,-73.9617601],[40.630125,-73.9617429],[40.6284721,-73.9613458],[40.6284693,-73.9613672],[40.630123,-73.9617601]]},
+      {"id":427044421,"version":14,"timestamp":"2026-10-26T15:47:45Z","tags":{"level":"1","name":"Avenue H","railway":"platform"},"ring":[[40.6302778,-73.9619675],[40.6286178,-73.9615735],[40.628615,-73.9615994],[40.6302752,-73.9619934],[40.6302778,-73.9619675]]}
+    ]
+  },
+  "entrances": {
+    "dataset": "i9wp-a4ja",
+    "url": "https://data.ny.gov/resource/i9wp-a4ja.json?gtfs_stop_id=D32&%24limit=1000",
+    "rowsUpdatedAt": "2025-12-05T18:36:18.000Z",
+    "rows": [
+      {"type":"Walkway","entry":false,"exit":true,"lat":40.6298896,"lon":-73.9618253},
+      {"type":"Station House","entry":true,"exit":true,"lat":40.629916,"lon":-73.9614637},
+      {"type":"Walkway","entry":false,"exit":true,"lat":40.6299239,"lon":-73.9615842},
+      {"type":"Station House","entry":true,"exit":true,"lat":40.62993,"lon":-73.961477},
+      {"type":"Ramp","entry":true,"exit":true,"lat":40.6299848,"lon":-73.9616323},
+      {"type":"Station House","entry":true,"exit":true,"lat":40.6301156,"lon":-73.962035}
+    ]
+  },
+  "equipment": {
+    "dataset": "94fv-bak7",
+    "url": "https://data.ny.gov/resource/94fv-bak7.json?station_mrn=048&%24limit=1000",
+    "rowsUpdatedAt": "2026-12-14T11:26:38.000Z",
+    "rows": []
+  }
+}
