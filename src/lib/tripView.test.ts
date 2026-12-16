@@ -5,6 +5,7 @@ import {
   journeyView,
   orderJourneys,
   shouldAnnounceTrip,
+  stepFreePlanMessage,
   tripAnnouncement,
   tripMessage,
   tripNowS,
@@ -98,6 +99,19 @@ describe('journeyView', () => {
       },
     ])
     expect(v.spoken).toBe('Leaves 8:12, in 4 minutes. Arrives 8:20. 8 minutes, no changes: L. Scheduled.')
+  })
+
+  it('uses street departure and arrival only for step-free summaries, retaining the train times on the ride', () => {
+    const train = ride('L', 'L08', 'L03', T, T + 480)
+    const standard = journeyView(journey([train], 0, T - 120), NOW, names)
+    const stepFree = journeyView({
+      ...journey([train], 0, T - 120), arriveAt: T + 540,
+      access: { entryS: 120, exitS: 60 },
+    }, NOW, names)
+    expect(standard).toMatchObject({ departClock: '8:12', departAway: '4 min', arriveClock: '8:20', minutes: 8 })
+    expect(stepFree).toMatchObject({ departClock: '8:10', departAway: '2 min', arriveClock: '8:21', minutes: 11 })
+    expect(stepFree.spoken).toBe('Leaves 8:10, in 2 minutes. Arrives 8:21. 11 minutes, no changes: L. Scheduled.')
+    expect(stepFree.legs).toEqual(standard.legs)
   })
 
   it('counts the duration on the clock face across a minute boundary', () => {
@@ -274,6 +288,16 @@ describe('tripAnnouncement and shouldAnnounceTrip', () => {
   it('falls back to the message when nothing is ready to list', () => {
     expect(tripAnnouncement({ from: 'A', to: 'B' }, ready('ends'), [])).toBe('No trip found between these stations')
   })
+  it('uses the visible step-free reason in the announcement instead of the generic empty message', () => {
+    const ends = { from: 'A', to: 'B' }
+    const plan = ready('ends')
+    const empty = stepFreePlanMessage(plan, true, null)
+    expect(tripAnnouncement(ends, plan, [], empty)).toBe('No confirmed step-free trip is available now.')
+    const note = 'Step-free street routes are unverified. Choose two subway stations.'
+    expect(tripAnnouncement(ends, plan, [], stepFreePlanMessage(plan, true, note))).toBe(note)
+    expect(stepFreePlanMessage(plan, false, note)).toBeNull()
+  })
+
   it('announces a settled plan once, and not a refresh', () => {
     expect(shouldAnnounceTrip({ status: 'idle' }, null)).toBe(false)
     expect(shouldAnnounceTrip({ status: 'loading', key: 'A>B' }, null)).toBe(false)

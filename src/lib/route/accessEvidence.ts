@@ -46,7 +46,9 @@ export const PILOT_STREET_ACCESS: readonly StreetAccessEvidence[] = [
 // 1 Av E&E names EL292 for 8 Av and EL293 for Canarsie, but the pinned E&E coordinates
 // and the model's street links place those codes on the opposite sides of 14th St.
 const PILOT_TRANSFERS: readonly TransferAccessEvidence[] = []
-export const ACCESS_INTERIOR_IDS = [...new Set([...PILOT_STREET_ACCESS, ...PILOT_TRANSFERS].map((path) => path.file))]
+const PILOT_PATHS = [...PILOT_STREET_ACCESS, ...PILOT_TRANSFERS]
+export const ACCESS_INTERIOR_IDS = [...new Set(PILOT_PATHS.map((path) => path.file))]
+const PILOT_CONNECTOR_IDS = [...new Set(PILOT_PATHS.flatMap((path) => path.connectorIds))].sort()
 
 interface AccessEvidenceInput {
   interiors: ReadonlyMap<string, StationInterior>
@@ -107,6 +109,12 @@ export const ENE_FUTURE_SKEW_S = 30
 export function knowsElevatorStatus(ene: EneInput, nowS: number): boolean {
   return ene.configured && !ene.schemaMismatch && ene.byCode !== null &&
     ene.snapshot?.dropped === 0 && ene.snapshot.generatedAt <= nowS + ENE_FUTURE_SKEW_S && eneFresh(ene.snapshot, nowS)
+}
+
+/** Only validity and equipment on a documented path can change the pilot policy. */
+export function pilotOutageKey(ene: EneInput, nowS: number): string | null {
+  const live = knowsElevatorStatus(ene, nowS) ? ene.byCode : null
+  return live && PILOT_CONNECTOR_IDS.filter((id) => live.has(id)).join(',')
 }
 
 export function buildAccessEvidence(input: AccessEvidenceInput): AccessEvidence {

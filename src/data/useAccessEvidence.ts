@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ENE_MAX_AGE_S, eneNowS, type EneInput } from '../lib/live/eneJoin'
-import { ACCESS_INTERIOR_IDS, buildAccessEvidence, knowsElevatorStatus, type AccessEvidence } from '../lib/route/accessEvidence'
+import { ACCESS_INTERIOR_IDS, buildAccessEvidence, pilotOutageKey, type AccessEvidence } from '../lib/route/accessEvidence'
 import { useInteriorModels } from './useStationInterior'
 
 const NO_IDS: readonly string[] = []
@@ -13,7 +13,6 @@ export function useAccessEvidence(
   const models = useInteriorModels(active ? ACCESS_INTERIOR_IDS : NO_IDS)
   const [, clockChanged] = useState(0)
   const nowS = eneNowS(offsetS, performance.now(), Date.now())
-  const statusKnown = knowsElevatorStatus(ene, nowS)
   const generatedAt = ene.snapshot?.generatedAt
   useEffect(() => {
     if (!active || generatedAt === undefined) return
@@ -28,7 +27,7 @@ export function useAccessEvidence(
   }, [active, generatedAt, offsetS])
 
   // Snapshot time and outage wording change on polls even when every path stays available.
-  const unavailable = statusKnown ? [...ene.byCode!.keys()].sort().join(',') : null
+  const unavailable = active ? pilotOutageKey(ene, nowS) : null
   return useMemo(() => buildAccessEvidence({
     interiors: new Map([...models].map(([id, model]) => [id, model.interior])),
     ene, nowS, hasStreetLeg,

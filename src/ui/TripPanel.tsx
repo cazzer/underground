@@ -15,7 +15,7 @@ import { useTrainSelection } from '../lib/trainSelection'
 import { useTrip } from '../lib/trip'
 import { tripBarText } from '../lib/tripBar'
 import type { PlaceWalkInfos } from '../lib/placeWalk'
-import { planViews, tripMessage, tripNamesOf, tripNowS } from '../lib/tripView'
+import { planViews, stepFreePlanMessage, tripMessage, tripNamesOf, tripNowS } from '../lib/tripView'
 import { CollapseButton, ExpandBar } from './PanelBar'
 import { StationSearch, type StationSearchHandle } from './StationSearch'
 import { TripEnds } from './TripEnds'
@@ -118,10 +118,7 @@ export function TripPanel({ network, arrivals, locate, covered, headingRef, focu
   const placeWalks = selection.view === 'detail' && selection.openedKey !== null ? { key: selection.openedKey, walks: lines.placeWalks } : null
   const views = planViews(plan, tripNowS(arrivals, performance.now(), Date.now()), names, placeWalks)
   const bar = tripBarText(ends, (id) => network.groupById.get(id)?.name ?? id)
-  const stepFreeMessage = accessNote ?? (access && plan.status === 'ready' && !plan.sameStation
-    ? plan.journeys.length === 0 ? 'No confirmed step-free trip is available now.' : 'Step-free paths use estimated station geometry.'
-    : null)
-  const message = stepFreeMessage === null ? tripMessage(ends, plan, showLoading) : null
+  const message = stepFreePlanMessage(plan, access !== null, accessNote) ?? tripMessage(ends, plan, showLoading)
   const placement = markedPlacement(locate.state)
   const loading = plan.status === 'loading'
   return (
@@ -173,7 +170,6 @@ export function TripPanel({ network, arrivals, locate, covered, headingRef, focu
             />
             Step-free
           </label>
-          <div className="text-sm text-ink-dim" role="status">{stepFreeMessage}</div>
           {message !== null && (
             <p aria-hidden="true" className="mt-2 text-sm text-ink-dim">
               {message}

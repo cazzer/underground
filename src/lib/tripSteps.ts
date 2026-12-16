@@ -37,6 +37,7 @@ export type ItineraryRow =
   | { kind: 'leg'; leg: LegView; index: number; showOff: boolean; offPlace: string | null }
 
 export interface StepContext {
+  streetTimes?: boolean
   layoutOf: (stationId: string) => StationLayout
   /** "4", "FX": the route as the chip shows it. */
   routeName: (routeId: string) => string
@@ -119,8 +120,8 @@ function exitDraft(ride: RideLegView, index: number, last: boolean, ctx: StepCon
     stationId,
     name,
     clock,
-    text: `Exit ${clock} at ${name}`,
-    sentence: `exit at ${name}, ${clock}`,
+    text: `${ctx.streetTimes ? 'Get off' : 'Exit'} ${clock} at ${name}`,
+    sentence: `${ctx.streetTimes ? 'get off the train' : 'exit'} at ${name}, ${clock}`,
     hasPath: last && ctx.hasExitPath(ride.tripId),
     note: last && ctx.fixPending === 'to' ? TAP_OUT : null,
     transferKey: null,

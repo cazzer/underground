@@ -137,6 +137,7 @@ export function journeySource(j: TripJourney): JourneySource {
 export interface JourneyView {
   /** Stable across refreshes: the trips it rides. */
   key: string
+  streetTimes: boolean
   departClock: string
   /** "Now" or "4 min". */
   departAway: string
@@ -206,12 +207,12 @@ function legViews(j: TripJourney, names: TripNames): LegView[] {
 }
 
 /**
- * One journey as the panel and the screen reader read it. It departs when the first train does, not when the
- * rider starts walking to it; a walk-only journey departs when it starts.
+ * Confirmed step-free summaries include street departure and arrival. Standard ride summaries start at the first
+ * train, and walk-only journeys begin with the walk.
  */
 export function journeyView(j: TripJourney, nowS: number, names: TripNames, walks: PlaceWalkInfos | null = null): JourneyView {
   const rides = j.legs.filter((l): l is TripRideLeg => l.kind === 'ride')
-  const departAt = rides[0]?.departAt ?? j.departAt
+  const departAt = j.access ? j.departAt : rides[0]?.departAt ?? j.departAt
   const eta = stopEta(departAt, nowS, DEPARTURE_NOW_UNDER_S)
   const minutes = Math.floor(j.arriveAt / 60) - Math.floor(departAt / 60)
   const routes = rides.map((r) => r.routeId)
@@ -225,6 +226,7 @@ export function journeyView(j: TripJourney, nowS: number, names: TripNames, walk
     `${walk?.spoken ?? ''}${SOURCE_TEXT[source]}.`
   return {
     key: journeyKey(j),
+    streetTimes: j.access !== undefined,
     departClock: eta.clock,
     departAway: eta.away,
     arriveClock,
@@ -239,11 +241,22 @@ export function journeyView(j: TripJourney, nowS: number, names: TripNames, walk
   }
 }
 
+/** The visible and spoken note for a constrained plan. */
+export function stepFreePlanMessage(plan: TripPlanState, enabled: boolean, accessNote: string | null): string | null {
+  if (!enabled) return null
+  if (accessNote !== null) return accessNote
+  if (plan.status !== 'ready' || plan.sameStation) return null
+  return plan.journeys.length === 0
+    ? 'No confirmed step-free trip is available now.'
+    : 'Step-free paths use estimated station geometry.'
+}
+
 /** What the live region says for a settled plan: the count and the first journey, or the message. */
-export function tripAnnouncement(ends: TripEnds, plan: TripPlanState, views: readonly JourneyView[]): string {
+export function tripAnnouncement(ends: TripEnds, plan: TripPlanState, views: readonly JourneyView[], stepFreeMessage: string | null = null): string {
   const first = views[0]
-  if (plan.status !== 'ready' || !first) return tripMessage(ends, plan, false) ?? ''
-  return `${plural(views.length, 'trip')}. First arrives ${first.arriveClock}, ${plural(first.minutes, 'minute')}, ${first.transfersText.toLowerCase()}.`
+  if (plan.status !== 'ready' || !first) return stepFreeMessage ?? tripMessage(ends, plan, false) ?? ''
+  const summary = `${plural(views.length, 'trip')}. First arrives ${first.arriveClock}, ${plural(first.minutes, 'minute')}, ${first.transfersText.toLowerCase()}.`
+  return stepFreeMessage === null ? summary : `${summary} ${stepFreeMessage}`
 }
 
 /** Names one visitor-caused run; null while a plan is not settled. */

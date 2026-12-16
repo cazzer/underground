@@ -4,7 +4,7 @@ import type { EneOutage } from '../../data/realtime'
 import type { StationInterior } from '../../data/stationSchema'
 import { transferRoute } from '../interiorTransfer'
 import { ENE_MAX_AGE_S, type EneInput } from '../live/eneJoin'
-import { buildAccessEvidence, PILOT_STREET_ACCESS } from './accessEvidence'
+import { buildAccessEvidence, PILOT_STREET_ACCESS, pilotOutageKey } from './accessEvidence'
 
 const interiors = new Map(['L06', 'L08', '635'].map((id) => [
   id, JSON.parse(readFileSync(`public/data/stations/${id}.json`, 'utf8')) as StationInterior,
@@ -61,6 +61,17 @@ describe('step-free evidence', () => {
       expect(result.entryAvailability.get('L08N')).toEqual({ status: 'unknown', reason: 'elevator' })
       expect(result.exitAvailability.get('L08S')).toEqual({ status: 'unknown', reason: 'elevator' })
     }
+  })
+
+  it('keeps the policy key when unrelated citywide outages change', () => {
+    const outage: EneOutage = { code: 'EL100', reason: null, since: 0, returnAt: null }
+    const feed = (entries: EneOutage[]): EneInput => ({
+      ...fresh, snapshot: { ...fresh.snapshot!, outages: entries },
+      byCode: new Map(entries.map((entry) => [entry.code, entry])),
+    })
+    expect(pilotOutageKey(feed([outage]), nowS)).toBe(pilotOutageKey(fresh, nowS))
+    expect(pilotOutageKey(feed([outage, { ...outage, code: 'EL358' }]), nowS)).toBe('EL358')
+    expect(pilotOutageKey({ ...fresh, schemaMismatch: true }, nowS)).toBeNull()
   })
 
   it('requires the documented complete connector order and street entrance, and rejects outside walks', () => {
