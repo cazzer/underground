@@ -76,16 +76,31 @@ export interface WalkLeg {
 
 export type Leg = RideLeg | WalkLeg
 
+export interface JourneyAccess {
+  entryS: number
+  exitS: number
+}
+
 export interface Journey {
-  /** Start of the first leg: a train's departure for a ride-first journey, the query time for a walk-first one
+  /** Street departure with access policy. Otherwise the start of the first leg: a train's departure for a ride-first journey, the query time for a walk-first one
    *  (any wait for the next train follows that walk). */
   departS: number
   arriveS: number
   transfers: number
   legs: Leg[]
+  access?: JourneyAccess
+}
+
+/** Missing entries prohibit movement. Durations are whole, nonnegative seconds. */
+export interface RouteAccessPolicy {
+  entryS: ReadonlyMap<StopId, number>
+  exitS: ReadonlyMap<StopId, number>
+  /** Directed platform paths on timetable edges. Timetable minimums still apply. */
+  transferS: ReadonlyMap<StopId, ReadonlyMap<StopId, number>>
 }
 
 export interface RouteOptions {
+  access?: RouteAccessPolicy
   /** Default 4. */
   maxTransfers?: number
 }

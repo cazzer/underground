@@ -2,7 +2,7 @@
 import type { StationId, StopId } from '../../data/schema'
 import { route } from './raptor'
 import type { ServiceWindow } from './serviceDay'
-import type { Journey, RideLeg, RouteOptions, Timetable, WalkLeg } from './types'
+import type { Journey, JourneyAccess, RideLeg, RouteOptions, Timetable, WalkLeg } from './types'
 
 export interface RouterTimetable {
   timetable: Timetable
@@ -27,6 +27,7 @@ export interface TripJourney {
   arriveAt: number
   transfers: number
   legs: TripLeg[]
+  access?: JourneyAccess
 }
 
 const terminals = new WeakMap<Timetable, Map<string, StopId>>()
@@ -53,7 +54,8 @@ export function toTripJourney(j: Journey, startS: number, terminalOf: ReadonlyMa
     const { startS: legStart, endS, ...rest } = leg
     return { ...rest, startAt: legStart + startS, endAt: endS + startS }
   })
-  return { departAt: j.departS + startS, arriveAt: j.arriveS + startS, transfers: j.transfers, legs }
+  const { departS, arriveS, legs: _legs, ...summary } = j
+  return { ...summary, departAt: departS + startS, arriveAt: arriveS + startS, legs }
 }
 
 /** Journeys from any of `from` to any of `to`, leaving no earlier than epoch second `atS`. */
