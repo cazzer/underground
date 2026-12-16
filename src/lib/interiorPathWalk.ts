@@ -19,7 +19,7 @@ export type StationPathChoice = ExitChoice | BoardChoice | TransferChoice
 
 export type Piece =
   | { kind: 'flat'; level: number; a: Vec3; b: Vec3 }
-  | { kind: 'connector'; c: Connector; lower: number; upper: number; a: Vec3; b: Vec3; fromLevel: number; toLevel: number }
+  | { kind: 'connector'; c: Connector; lower: number; upper: number; a: Vec3; b: Vec3; fromLevel: number; toLevel: number; fromEnd: Connector['lower']; toEnd: Connector['upper'] }
 
 /** A stretch of platform track and a point on it. */
 export interface TrackAt {
@@ -92,7 +92,7 @@ export function walkOf(interior: StationInterior, choice: StationPathChoice, ctx
     } else {
       pieces.push({ kind: 'flat', level, a: at3(from, level), b: at3(enter.point, level) })
     }
-    pieces.push({ kind: 'connector', c, lower, upper, a: at3(enter.point, enter.level), b: at3(leave.point, leave.level), fromLevel: enter.level, toLevel: leave.level })
+    pieces.push({ kind: 'connector', c, lower, upper, a: at3(enter.point, enter.level), b: at3(leave.point, leave.level), fromLevel: enter.level, toLevel: leave.level, fromEnd: enter.end, toEnd: leave.end })
     point = leave.point
     level = leave.level
     area = endpointArea(interior, leave.end)

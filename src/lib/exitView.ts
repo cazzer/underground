@@ -44,6 +44,7 @@ export interface ExitLineView {
   /** The dim line under it, parts joined " · "; null when there is nothing to add. */
   note: string | null
   spoken: string
+  cues?: readonly string[]
 }
 
 const COMPASS8 = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'] as const
@@ -138,7 +139,7 @@ export function exitLineView(
   const board = choice.kind === 'board'
   const compass = compassOf(interior, choice.exit.point)
   const head = label ? label.head : board ? `${compass} entrance` : `toward the ${compass}`
-  const lead = board ? 'Quickest way in:' : 'Quickest way out:'
+  const lead = `${choice.stepFree ? 'Step-free' : 'Quickest'} way ${board ? 'in' : 'out'}:`
   const unknown = closedKnown ? [] : board ? machinesMet(choice, interior) : machinesUsed(choice, interior)
   const status = unknown.length > 0 ? `${unknown.join(' and ')} status unknown` : null
   const tail = label && label.tail !== '' ? label.tail : null

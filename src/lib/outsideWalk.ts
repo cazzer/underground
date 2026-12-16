@@ -13,7 +13,7 @@ import { routeWalk, snapToWalk, walkQuery, WALK_SPEED_MPS, type WalkSource } fro
 export const WALK_DETOUR = 1.3
 
 export type ExitWalk =
-  /** Over the walk graph: scene points from the exit to the destination. */
+  /** Over the walk graph: scene points from the exit to the destination, with graph points between the two endpoints. */
   | { kind: 'route'; points: Ground[]; meters: number; seconds: number }
   /** Past the graph's reach: the straight line, priced with `WALK_DETOUR`. */
   | { kind: 'estimate'; meters: number; seconds: number }

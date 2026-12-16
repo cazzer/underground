@@ -108,7 +108,7 @@ function viaInterior(stop: string | null, index: IndexLoad): boolean | null {
 }
 
 const pointKey = (g: Ground): string => `${g.x},${g.z}`
-const spanKey = (s: PlaceWalkSpan): string => `${s.end}:${s.path ? s.path.map(pointKey).join(';') : `${pointKey(s.from)};${pointKey(s.to)}`}:${Math.round(s.seconds)}${s.estimated ? '~' : ''}`
+const spanKey = (s: PlaceWalkSpan): string => `${s.end}:${s.path ? s.path.map(pointKey).join(';') : `${pointKey(s.from)};${pointKey(s.to)}`}:${s.streetPath?.map(pointKey).join(';') ?? ''}:${Math.round(s.seconds)}${s.estimated ? '~' : ''}`
 
 /**
  * The walk to draw at each place end (`placeWalkSpan`): through the station's interior when the journey has a way out (To)

@@ -1,0 +1,43 @@
+{
+  "stationId": "D32",
+  "name": "Avenue H",
+  "approximate": true,
+  "anchor": {
+    "lat": 40.62937,
+    "lon": -73.96167
+  },
+  "license": "ODbL-1.0",
+  "attribution": ["© OpenStreetMap contributors","Metropolitan Transportation Authority, data.ny.gov","Elements whose sources include nyopendata, and level heights whose depthSource is ee-rise, contain MTA data from data.ny.gov under the OPEN-NY Terms of Use, not ODbL"],
+  "levels": [
+    {"id":"platform","name":"Platforms","kind":"platform","y":1.2,"depthSource":"osm-level"},
+    {"id":"street","name":"Street","kind":"street","y":0}
+  ],
+  "platforms": [
+    {"id":"east","level":"platform","outline":[[-7.6,-83.73],[-6.15,-83.95],[27.36,99.84],[25.55,100.15]],"tracks":[{"stopId":"D32N","path":[[23.99,100.05],[23.67,97.77],[14.16,43.22],[-3.88,-50.67],[-9.14,-83.44]]}],"osmRef":"way/427044418","sources":["authored","osm"]},
+    {"id":"west","level":"platform","outline":[[-25.11,-100.94],[8.14,83.64],[5.96,83.95],[-27.29,-100.65]],"tracks":[{"stopId":"D32S","path":[[-23.37,-100.99],[-21.33,-89.07],[3.18,44.49],[10.02,83.06]]}],"osmRef":"way/427044421","sources":["authored","osm"]}
+  ],
+  "slabs": [
+    {"id":"brick","level":"platform","name":"Southbound station house","outline":[[-28.2,-66.04],[-30.69,-79.81],[-24.79,-80.88],[-22.3,-67.1]],"approximate":true,"sources":["authored"]},
+    {"id":"landmark","level":"platform","name":"East 16 St station house","outline":[[2.99,-45.26],[0.86,-57.06],[13.65,-59.38],[15.79,-47.57]],"approximate":true,"sources":["authored"]}
+  ],
+  "connectors": [
+    {"id":"east-access","kind":"walkway","lower":{"x":2.91,"z":-51.34,"level":"platform","area":"landmark"},"upper":{"x":-0.83,"z":-50.66,"level":"platform","area":"east"},"width":2.4,"sources":["authored"]},
+    {"id":"exit-stair-east","kind":"stair","lower":{"x":7.24,"z":-61.59,"level":"street"},"upper":{"x":-2.43,"z":-59.52,"level":"platform","area":"east"},"width":1.5,"sources":["authored","nyopendata"]},
+    {"id":"exit-stair-west","kind":"stair","lower":{"x":-13.11,"z":-57.78,"level":"street"},"upper":{"x":-18.17,"z":-56.67,"level":"platform","area":"west"},"width":1.5,"sources":["authored","nyopendata"]},
+    {"id":"ramp-north","kind":"ramp","lower":{"x":3.18,"z":-68.36,"level":"street"},"upper":{"x":-6.34,"z":-81.17,"level":"platform","area":"east"},"width":1.6,"sources":["authored","nyopendata"]},
+    {"id":"ramp-south","kind":"ramp","lower":{"x":-30.8,"z":-82.91,"level":"street"},"upper":{"x":-27.89,"z":-67.11,"level":"platform","area":"brick"},"width":1.6,"sources":["authored","nyopendata"]},
+    {"id":"stair-east-1","kind":"stair","lower":{"x":17.41,"z":-60.71,"level":"street"},"upper":{"x":13.69,"z":-56.34,"level":"platform","area":"landmark"},"width":1.4,"sources":["authored","nyopendata"]},
+    {"id":"stair-east-2","kind":"stair","lower":{"x":16.29,"z":-62.27,"level":"street"},"upper":{"x":11.77,"z":-58.53,"level":"platform","area":"landmark"},"width":1.4,"sources":["authored","nyopendata"]},
+    {"id":"stair-west","kind":"stair","lower":{"x":-30.8,"z":-82.91,"level":"street"},"upper":{"x":-26.67,"z":-80.03,"level":"platform","area":"brick"},"width":1.8,"sources":["authored","nyopendata"]},
+    {"id":"west-access","kind":"walkway","lower":{"x":-24.53,"z":-73.81,"level":"platform","area":"brick"},"upper":{"x":-21.38,"z":-74.38,"level":"platform","area":"west"},"width":2.4,"sources":["authored"]}
+  ],
+  "entrances": [
+    {"id":"east-door-1","x":17.41,"z":-60.71,"type":"Station House","entry":true,"exit":true,"connectors":["stair-east-1"],"sources":["nyopendata"]},
+    {"id":"east-door-2","x":16.29,"z":-62.27,"type":"Station House","entry":true,"exit":true,"connectors":["stair-east-2"],"sources":["nyopendata"]},
+    {"id":"east-exit","x":7.24,"z":-61.59,"type":"Walkway","entry":false,"exit":true,"connectors":["exit-stair-east"],"sources":["nyopendata"]},
+    {"id":"east-ramp","x":3.18,"z":-68.36,"type":"Ramp","entry":true,"exit":true,"connectors":["ramp-north"],"sources":["nyopendata"]},
+    {"id":"west-exit","x":-13.11,"z":-57.78,"type":"Walkway","entry":false,"exit":true,"connectors":["exit-stair-west"],"sources":["nyopendata"]},
+    {"id":"west-house","x":-30.8,"z":-82.91,"type":"Station House","entry":true,"exit":true,"connectors":["ramp-south","stair-west"],"sources":["nyopendata"]}
+  ],
+  "fareLines": []
+}

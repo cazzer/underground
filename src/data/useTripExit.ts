@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { StationId } from './schema'
 import { chooseExit, quickestExit, type ExitChoice, type ExitResult } from '../lib/exitChoice'
 import { drawnExitStop, exitLineView, finalRideStops, type ExitLabel, type ExitLineView, type StreetSource } from '../lib/exitView'
+import { describeIndoorPath } from '../lib/indoorCues'
 import { stationOfStop } from '../lib/live/arrivals'
 import { joinStationOutages, type EneInput } from '../lib/live/eneJoin'
 import { toGround, type Ground } from '../lib/projection'
@@ -19,6 +20,7 @@ interface TripExitInput {
   ends: TripEnds
   plan: TripPlanState
   index: IndexLoad
+  overrides: ReadonlyMap<string, ExitChoice> | null
   ene: EneInput
   nowS: number
   /** The journey the map draws the way out of: the opened one, else the first. */
@@ -76,7 +78,7 @@ const isLayer = (l: StreetLayer | null | undefined): l is StreetLayer => l !== n
  * shard still loading leaves the other stops' lines in place; the exit never changes after it is drawn (a graph past
  * its deadline is ignored). With no destination every stop gets the quickest way out.
  */
-export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allowed, destination, walk }: TripExitInput): TripExit | null {
+export function useTripExit({ open, ends, plan, index, ene, nowS, selected, overrides, allowed, destination, walk }: TripExitInput): TripExit | null {
   const ready = allowed && open && plannable(ends) && plan.status === 'ready' && plan.key === tripKey(ends.from, ends.to)
   const stops = ready && plan.status === 'ready' ? finalRideStops(selectedFirst(plan.journeys, selected)) : []
   // Only the selected journey's own exit draws: one that ends on foot has none, whatever the others do.
@@ -96,7 +98,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
   const outages = joinStationOutages(model?.interior ?? null, ene, nowS)
   const outKey = outages.outIds.join(',')
   // As the station panel: still connecting says nothing; only stale, failed or mismatched data is "unknown".
-  const known = outages.panel.kind !== 'unknown'
+  const known = overrides !== null || outages.panel.kind !== 'unknown'
 
   const first = fileStreets.layer ?? memberStreets.layer
   const second = fileStreets.layer ? memberStreets.layer : null
@@ -111,6 +113,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
     .join(',')
   const choices = useMemo(() => {
     const out = new Map<string, ExitChoice | null>()
+    if (overrides !== null) return overrides
     if (!model || !settled) return out
     const interior = model.interior
     const closed = new Set(outKey === '' ? [] : outKey.split(','))
@@ -129,7 +132,7 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
     })
     return out
     // `served` is read through stopIdsKey, and `walk` through walkKey.
-  }, [stopIdsKey, model, settled, first, outKey, destX, destZ, walkKey])
+  }, [overrides, stopIdsKey, model, settled, first, outKey, destX, destZ, walkKey])
 
   return useMemo(() => {
     if (!model || !interiorId || served.length === 0 || !settled) return null
@@ -140,8 +143,13 @@ export function useTripExit({ open, ends, plan, index, ene, nowS, selected, allo
       const choice = choices.get(stop.stopId)
       if (!choice) return
       const view = exitLineView(choice, model.interior, sources, known)
-      if (i === 0 && stop.stopId === drawnStop) mapLabel = view.mapLabel
-      for (const id of stop.tripIds) lines.set(id, view)
+      if (i === 0 && stop.stopId === drawnStop) {
+        view.cues = describeIndoorPath(model.interior, choice)
+        mapLabel = view.mapLabel
+      }
+      for (const id of stop.tripIds) {
+        if (!lines.has(id)) lines.set(id, view)
+      }
     })
     return { interiorId, origin: toGround(model.interior.anchor), drawn: served[0]!.stopId === drawnStop ? (choices.get(served[0]!.stopId) ?? null) : null, mapLabel, lines }
     // `served` is read through servedKey: a refresh with the same stops and trips keeps the result.

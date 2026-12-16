@@ -1,5 +1,7 @@
 import type { ExitLineView } from '../lib/exitView'
 
+import { IndoorDirections } from './IndoorDirections'
+
 interface TripExitLineProps {
   view: ExitLineView
 }
@@ -19,6 +21,7 @@ export function TripExitLine({ view }: TripExitLineProps) {
         </p>
       )}
       <span className="sr-only">{view.spoken}</span>
+      <IndoorDirections cues={view.cues} />
     </>
   )
 }

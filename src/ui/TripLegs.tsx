@@ -8,6 +8,7 @@ import type { TransferLineView } from '../lib/transferView'
 import type { StationLayout } from '../data/interiorLoad'
 import { journeyItinerary, type StepContext } from '../lib/tripSteps'
 import type { JourneyView, LegView, RideLegView } from '../lib/tripView'
+import type { JourneyWalkCues, WalkCue } from '../lib/walkCues'
 import { RouteChip } from './RouteChip'
 import { TripExitLine } from './TripExitLine'
 import { TripStepButton } from './TripStepButton'
@@ -43,7 +44,23 @@ function ShowTrain({ leg, routeName, drawn, onShowTrain }: ShowTrainProps) {
   )
 }
 
+interface WalkDirectionsProps {
+  cues?: readonly WalkCue[]
+}
+
+function WalkDirections({ cues }: WalkDirectionsProps) {
+  if (!cues?.length) return null
+  return (
+    <ol aria-label="Street directions" className="list-decimal space-y-1 pl-5 pt-1">
+      {cues.map((cue, index) => (
+        <li key={index}>{cue.instruction} for about {Math.max(5, Math.round(cue.meters / 5) * 5)} meters</li>
+      ))}
+    </ol>
+  )
+}
+
 interface LegProps {
+  cues?: readonly WalkCue[]
   network: Network
   leg: LegView
   /** The ride says when it gets off (no Exit step follows it with the time), and where when `offPlace` names the station (a walk follows). */
@@ -56,12 +73,13 @@ interface LegProps {
 }
 
 /** A ride (route, headsign, stops and when it gets off, Show train) or a walk; a change is a step, never a leg row. */
-function Leg({ network, leg, showOff, offPlace, mixed, drawnKeys, onShowTrain }: LegProps) {
+function Leg({ network, leg, showOff, offPlace, mixed, drawnKeys, onShowTrain, cues }: LegProps) {
   if (leg.kind === 'change') return null // unreachable: a change is always a step
   if (leg.kind === 'walk') {
     return (
       <li className="text-ink-dim">
         Walk to {leg.to} · {leg.minutes} min
+        <WalkDirections cues={cues} />
       </li>
     )
   }
@@ -99,6 +117,7 @@ export interface JourneyLegsProps {
   fixPending: 'from' | 'to' | null
   /** The walks to and from the searched places of the ends, for the journey the map draws: they bracket its rows. */
   placeWalks: PlaceWalkInfos
+  walkCues: JourneyWalkCues
   /** The pressed step's key while it holds. */
   activeStep: string | null
   /** A step was pressed: flies to its station and makes it the active step. */
@@ -110,11 +129,12 @@ export interface JourneyLegsProps {
  * step. A step is a button that flies to its station, with the way through it (the change's transfer line, the exit line)
  * beside the button, never inside it.
  */
-export function JourneyLegs({ network, view, drawnKeys, onShowTrain, exits, transfers, layoutOf, boards, fixPending, placeWalks, activeStep, onStep }: JourneyLegsProps) {
+export function JourneyLegs({ network, view, drawnKeys, onShowTrain, exits, transfers, layoutOf, boards, fixPending, placeWalks, walkCues, activeStep, onStep }: JourneyLegsProps) {
   // Keyed by the first ride and the station it boards at, so a journey that walks to another station first finds none.
   const firstRide = view.legs.find((l): l is RideLegView => l.kind === 'ride')
   const board = firstRide ? (boards?.get(boardLineKey(firstRide.tripId, firstRide.board.stationId)) ?? null) : null
   const ctx: StepContext = {
+    streetTimes: view.streetTimes,
     layoutOf,
     routeName: (id) => network.routeById.get(id)?.shortName ?? id,
     routeSpoken: (id) => routeSpokenName(network.routeById.get(id)?.shortName ?? id),
@@ -135,11 +155,12 @@ export function JourneyLegs({ network, view, drawnKeys, onShowTrain, exits, tran
             <li key={`place:${row.end}`} className="text-ink-dim">
               <span aria-hidden="true">{row.text}</span>
               <span className="sr-only">{row.spoken}</span>
+              <WalkDirections cues={walkCues.places[row.end]} />
             </li>
           )
         }
         if (row.kind === 'leg') {
-          return <Leg key={`leg:${row.index}`} network={network} leg={row.leg} showOff={row.showOff} offPlace={row.offPlace} mixed={view.source === 'mixed'} drawnKeys={drawnKeys} onShowTrain={onShowTrain} />
+          return <Leg key={`leg:${row.index}`} network={network} leg={row.leg} cues={walkCues.legs.get(row.index)} showOff={row.showOff} offPlace={row.offPlace} mixed={view.source === 'mixed'} drawnKeys={drawnKeys} onShowTrain={onShowTrain} />
         }
         const { step } = row
         const transfer = step.transferKey !== null ? transfers?.get(step.transferKey) : undefined

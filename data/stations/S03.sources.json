@@ -1,0 +1,28 @@
+{
+  "stationId": "S03",
+  "fetchedAt": "2026-12-16T04:33:41.697Z",
+  "osm": {
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "query": "[out:json][timeout:60];way(id:426452981);out geom meta;",
+    "baseTimestamp": "2026-12-16T04:32:35Z",
+    "ways": [
+      {"id":426452981,"version":9,"timestamp":"2026-10-26T15:47:45Z","tags":{"level":"1","name":"Park Place","railway":"platform"},"ring":[[40.6745696,-73.9577207],[40.6750155,-73.9575575],[40.6750256,-73.9576055],[40.6746776,-73.9577329],[40.6746562,-73.9577403],[40.674637,-73.9577471],[40.6745796,-73.9577681],[40.6745722,-73.9577331],[40.6745696,-73.9577207]]}
+    ]
+  },
+  "entrances": {
+    "dataset": "i9wp-a4ja",
+    "url": "https://data.ny.gov/resource/i9wp-a4ja.json?gtfs_stop_id=S03&%24limit=1000",
+    "rowsUpdatedAt": "2025-12-05T18:36:18.000Z",
+    "rows": [
+      {"type":"Stair","entry":true,"exit":true,"lat":40.6745435,"lon":-73.9579335},
+      {"type":"Ramp","entry":true,"exit":true,"lat":40.675208,"lon":-73.957591}
+    ]
+  },
+  "equipment": {
+    "dataset": "94fv-bak7",
+    "url": "https://data.ny.gov/resource/94fv-bak7.json?station_mrn=141&%24limit=1000",
+    "rowsUpdatedAt": "2026-12-14T11:26:38.000Z",
+    "rows": []
+  }
+}

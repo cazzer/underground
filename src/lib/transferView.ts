@@ -76,6 +76,7 @@ export interface TransferLineView {
    *  the step-free way away. */
   stepFree: string | null
   spoken: string
+  cues?: readonly string[]
 }
 
 const KIND_TEXT: Record<Connector['kind'], string> = { stair: 'stairs', escalator: 'escalator', elevator: 'elevator', ramp: 'ramp', walkway: 'the passageway' }

@@ -1,0 +1,44 @@
+{
+  "stationId": "S03",
+  "name": "Park Pl",
+  "approximate": true,
+  "notes": [
+    "Frame: u north-northeast along the platform (OSM way 426452981), v east-southeast. Track way 97047841 in catalog/osm-tracks.json projects to [-22.39, -0.50] and [27.34, -0.32] beside its east edge.",
+    "One reversible track, station house at platform height, steps down to Park Pl and long approach from Prospect Pl: https://en.wikipedia.org/wiki/Park_Place_station_(BMT_Franklin_Avenue_Line). Both GTFS stops use the same centerline.",
+    "Prospect Pl is the accessible ramp entrance (https://www.mta.info/accessibility/stations). Model the two NY Open Data entrances only. No separate Prospect Pl stair point in the pin.",
+    "Wikimedia Commons File:Park Place BMT Franklin Station House staircase.JPG shows steps rising toward the house with the platform canopy on the right. File:Park Place BMT Franklin; Prospect Place Entrance.JPG shows the railed approach beside the bridge.",
+    "Commons photos Park Place; BMT Franklin; Prospect Place Exit.jpg and Park Place; BMT Franklin; Namesake Exit.jpg show separate exit signs in the house. Park Place; BMT Franklin; Platform Exit.jpg shows one doorway bank signed for both shuttle destinations.",
+    "UNVERIFIED: OSM level 1 and the short stair suggest a raised platform relative to Park Pl. The 2 m rise, common datum for both streets, straight ramp grade, stair run and widths are estimates.",
+    "UNVERIFIED: station house footprint, landings and walkway are schematic. No gate positions known, so no fare line."
+  ],
+  "frame": { "anchor": { "lat": 40.67477, "lon": -73.95762 }, "bearingDeg": 15.5 },
+  "fetch": { "osmWays": [426452981], "entrancesGtfsStopId": "S03", "equipmentStationMrn": "141" },
+  "levels": [
+    { "id": "platform", "name": "Platform", "kind": "platform", "y": 2, "depthSource": "osm-level" },
+    { "id": "street", "name": "Street", "kind": "street", "y": 0 }
+  ],
+  "platforms": [
+    { "id": "side", "level": "platform", "osmWay": 426452981, "tracks": [
+      { "stopId": "S03N", "path": [[-22.39, -0.5], [27.34, -0.32]] },
+      { "stopId": "S03S", "path": [[27.34, -0.32], [-22.39, -0.5]] } ] }
+  ],
+  "slabs": [
+    { "id": "house", "level": "platform", "name": "Station house", "approximate": true,
+      "outline": [[-27, -21], [-21, -21], [-21, -12], [-24, -12], [-24, -6.5], [-29, -6.5], [-29, -14], [-27, -14]] }
+  ],
+  "entrances": [
+    { "id": "park-pl", "source": [40.6745435, -73.9579335] },
+    { "id": "prospect-pl", "source": [40.675208, -73.957591] }
+  ],
+  "connectors": [
+    { "id": "park-stair", "kind": "stair", "width": 2.4, "lower": { "entrance": "park-pl" },
+      "upper": { "level": "platform", "area": "house", "at": [-26, -18.7] } },
+    { "id": "prospect-ramp", "kind": "ramp", "width": 2, "lower": { "entrance": "prospect-pl" },
+      "upper": { "level": "platform", "area": "house", "at": [-24.5, -10.5] } },
+    { "id": "platform-access", "kind": "walkway", "width": 2.4,
+      "lower": { "level": "platform", "area": "house", "at": [-25, -7.5] },
+      "upper": { "level": "platform", "area": "side", "at": [-22, -4.5] } }
+  ],
+  "equipment": [],
+  "fareLines": []
+}

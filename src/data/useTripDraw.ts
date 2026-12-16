@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { journeyWalkCues, type JourneyWalkCues } from '../lib/walkCues'
 import type { EneInput } from '../lib/live/eneJoin'
 import type { Network, ShapePath } from '../lib/network'
 import type { PlaceWalkInfos } from '../lib/placeWalk'
@@ -5,6 +7,7 @@ import type { TripRouteDraw } from '../lib/tripLineBuffers'
 import type { TripEnd, TripPlaces } from '../lib/trip'
 import type { TripSelection } from '../lib/tripSelection'
 import type { TripEnds, TripPlanState } from '../lib/tripView'
+import type { AccessEvidence } from '../lib/route/accessEvidence'
 import type { TripJourney } from '../lib/route/plan'
 import type { IndexLoad } from './interiorLoad'
 import { usePlaceEnds, usePlaceWalkGraphs, usePlaceWalkSpans } from './usePlaceWalks'
@@ -18,6 +21,7 @@ interface TripDrawInput {
   paths: readonly ShapePath[]
   /** The parts of `useTrip()` the map's trip drawing reads. */
   trip: {
+    access: AccessEvidence | null
     open: boolean
     ends: TripEnds
     places: TripPlaces
@@ -42,6 +46,7 @@ export interface TripDraw {
   route: TripRouteDraw | null
   /** The settled walks to and from the ends' searched places in the panel's words (the drawn journey's). */
   placeWalks: PlaceWalkInfos
+  walkCues: JourneyWalkCues
 }
 
 /**
@@ -52,7 +57,7 @@ export interface TripDraw {
  * from a searched place (see `usePlaceEnds`): the location fix is never read here.
  */
 export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStations }: TripDrawInput): TripDraw {
-  const { open, ends, plan, selection, selectedJourney, fixEnd } = trip
+  const { access, open, ends, plan, selection, selectedJourney, fixEnd } = trip
   const placeEnds = usePlaceEnds(network, trip)
   const graphs = usePlaceWalkGraphs(placeEnds)
   const exit = useTripExit({
@@ -64,6 +69,7 @@ export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStatio
     nowS,
     selected: selectedJourney,
     allowed: fixEnd !== 'to',
+    overrides: access?.exit ?? null,
     destination: placeEnds.to?.place ?? null,
     walk: graphs.to,
   })
@@ -77,10 +83,12 @@ export function useTripDraw({ network, paths, trip, index, ene, nowS, fromStatio
     selected: selectedJourney,
     fromStations,
     allowed: fixEnd !== 'from',
+    overrides: access?.entry ?? null,
     origin: placeEnds.from?.place ?? null,
     walk: graphs.from,
   })
   const { placeWalks, places, infos } = usePlaceWalkSpans({ ends: placeEnds, graphs, trip, fromStations, index, exit, board })
   const route = useTripRoute({ network, paths, open, plan, selection, journey: selectedJourney, placeWalks, places })
-  return { exit, board, route, placeWalks: infos }
+  const walkCues = useMemo(() => journeyWalkCues(route), [route])
+  return { exit, board, route, placeWalks: infos, walkCues }
 }

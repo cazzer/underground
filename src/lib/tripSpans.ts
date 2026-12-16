@@ -60,6 +60,8 @@ export interface WalkSpan {
   to: Ground
   /** The walk along the street network, `from` to `to` (85r: tripWalkPaths.ts); absent, it is the straight line. */
   path?: readonly Ground[]
+  /** The routed graph points, excluding straight snap connectors. */
+  streetPath?: readonly Ground[]
 }
 export type TripSpan = RideSpan | WalkSpan
 
