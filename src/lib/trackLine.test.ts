@@ -42,7 +42,7 @@ describe('trackLine', () => {
   it('decodes, projects and offsets a shape', () => {
     const lat = [4070000, 4071000]
     const lon = [-7400000, -7400000]
-    const shape = { lat: deltaEncode(lat), lon: deltaEncode(lon) }
+    const shape = { direction: 'N' as const, routeId: 'Q', lat: deltaEncode(lat), lon: deltaEncode(lon) }
     const center = [0, 1].map((i) => toGround({ lat: lat[i]! / 1e5, lon: lon[i]! / 1e5 }))
     expect(trackLine(shape, 4.7)).toEqual(offsetPolyline(center, 4.7))
   })

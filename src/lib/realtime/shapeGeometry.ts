@@ -2,6 +2,7 @@ import type { ShapeId, ShapesFile, StationsFile, StopId, TripIndexFile } from '.
 import { vertexBandInputs } from '../lineBuffers'
 import type { DrawnTrack } from '../live/trackPoint'
 import { toGround, type Ground } from '../projection'
+import { boardingPoint } from '../secondAvenueTerminal'
 import { trackLine } from '../trackLine'
 import { EMPTY_PROFILE, type TrackProfile } from '../trackProfile'
 import { buildPolyline, projectForward, type Polyline } from './polyline'
@@ -43,7 +44,7 @@ export function buildShapeGeometries(
   const stopGround = new Map<StopId, Ground>()
   for (const st of stations.stations) {
     const g = toGround(st)
-    for (const stop of st.stops) stopGround.set(stop, g)
+    for (const stop of st.stops) stopGround.set(stop, boardingPoint(stop, g))
   }
   const shapeById = new Map(shapes.shapes.map((s) => [s.id, s]))
 

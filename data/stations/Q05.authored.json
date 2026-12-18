@@ -1,0 +1,65 @@
+{
+  "stationId": "Q05",
+  "name": "96 St",
+  "approximate": true,
+  "notes": [
+    "Frame: along Second Ave toward 96 St, v positive east. Platform way 907191896 v4, west track 813742009 and east track 817371316 in catalog/osm-tracks.json.",
+    "UNVERIFIED: Q05N on the east track and Q05S on the west follow the map convention. This is a terminal. Actual trains may arrive or leave on either side.",
+    "Rises from catalog/equipment.json, station 475, dataset 94fv-bak7. Median metric street rise 8519 mm (ES270-272). ES259/260 give 8220 mm and ES247 gives 9687 mm. Median platform rise 5137 mm (ES200/202), versus 5042 mm for ES220. ES202's imperial text disagrees, use the metric field. No elevator rises.",
+    "UNVERIFIED: a single street datum and flat mezzanine simplify variable street elevations. The two y values are rounded from equipment rises, not surveyed depths.",
+    "FTA November 2015 PMOC report, C-26010, Entrances 1-3: west and east at 94 St, west between 95 and 96. Stair counts at street from 96th Street station (Second Avenue Subway), Exits, Wikipedia. See docs/evidence/1ag.2 for photo observations.",
+    "UNVERIFIED: ES247 and the 94 SW stair share the easement. Banks converge on each single entrance pin. The model omits intermediate landings and fare gates. EL248 follows the entrance point rather than its equipment point 29 m north. No corner inferred at 95 St.",
+    "UNVERIFIED: EL247, ES200 and ES202 are moved onto the island near their inventory positions. All runs, widths, stair counts below street, landings, mezzanine extents and openings are schematic. Side walks leave views to the platform as in Commons photos of the Excelsior and E Pluribus Unum stairs."
+  ],
+  "frame": { "anchor": { "lat": 40.7834526, "lon": -73.9476952 }, "bearingDeg": 28.9 },
+  "fetch": { "osmWays": [907191896], "entrancesGtfsStopId": "Q05", "equipmentStationMrn": "475" },
+  "levels": [
+    { "id": "street", "name": "Street", "kind": "street", "y": 0 },
+    { "id": "mezz", "name": "Mezzanine", "kind": "mezzanine", "y": -8.52, "depthSource": "ee-rise" },
+    { "id": "platform", "name": "Platform", "kind": "platform", "y": -13.66, "depthSource": "ee-rise" }
+  ],
+  "platforms": [
+    { "id": "island", "level": "platform", "osmWay": 907191896, "tracks": [
+      { "stopId": "Q05N", "path": [[-92.88, 5.34], [92.96, 5.38]] },
+      { "stopId": "Q05S", "path": [[92.84, -5.34], [-92.91, -5.38]] } ] }
+  ],
+  "slabs": [
+    { "id": "south", "level": "mezz", "name": "94 St mezzanine", "approximate": true,
+      "outline": [[-84, -12], [-68, -12], [-68, -9], [-28, -9], [-28, 9], [-45, 9], [-45, 13], [-58, 13], [-58, 9], [-84, 9]] },
+    { "id": "center", "level": "mezz", "name": "Center landing", "approximate": true,
+      "outline": [[-8, -9], [13, -9], [13, 9], [-8, 9]] },
+    { "id": "north", "level": "mezz", "name": "96 St mezzanine", "approximate": true,
+      "outline": [[39, -9], [45, -9], [45, -18], [76, -18], [76, -9], [82, -9], [82, 9], [39, 9]] }
+  ],
+  "entrances": [
+    { "id": "94-sw", "source": [40.7828049, -73.9483903] },
+    { "id": "94-ne", "source": [40.7830595, -73.9477571] },
+    { "id": "95-west", "source": [40.7839153, -73.9475601] },
+    { "id": "96-sw", "source": [40.7841841, -73.9474] }
+  ],
+  "connectors": [
+    { "id": "stair-94", "kind": "stair", "width": 2.2, "lower": { "level": "mezz", "area": "south", "at": [-77, -9] }, "upper": { "entrance": "94-sw" } },
+    { "id": "stair-96", "kind": "stair", "width": 2.2, "lower": { "level": "mezz", "area": "north", "at": [69, -11] }, "upper": { "entrance": "96-sw" } },
+    { "id": "stair-south", "kind": "stair", "width": 2, "lower": { "level": "platform", "area": "island", "at": [-20, -0.9] }, "upper": { "level": "mezz", "area": "south", "at": [-29, -0.9] } },
+    { "id": "stair-center", "kind": "stair", "width": 2, "lower": { "level": "platform", "area": "island", "at": [-7, 1.1] }, "upper": { "level": "mezz", "area": "center", "at": [2, 1.1] } },
+    { "id": "stair-north", "kind": "stair", "width": 2, "lower": { "level": "platform", "area": "island", "at": [63, 1] }, "upper": { "level": "mezz", "area": "north", "at": [72, 1] } },
+    { "id": "south-west", "kind": "walkway", "width": 5, "lower": { "level": "mezz", "area": "south", "at": [-28, -6.5] }, "upper": { "level": "mezz", "area": "center", "at": [-8, -6.5] } },
+    { "id": "south-east", "kind": "walkway", "width": 5, "lower": { "level": "mezz", "area": "south", "at": [-28, 6.5] }, "upper": { "level": "mezz", "area": "center", "at": [-8, 6.5] } },
+    { "id": "north-west", "kind": "walkway", "width": 5, "lower": { "level": "mezz", "area": "center", "at": [13, -6.5] }, "upper": { "level": "mezz", "area": "north", "at": [39, -6.5] } },
+    { "id": "north-east", "kind": "walkway", "width": 5, "lower": { "level": "mezz", "area": "center", "at": [13, 6.5] }, "upper": { "level": "mezz", "area": "north", "at": [39, 6.5] } }
+  ],
+  "equipment": [
+    { "code": "EL247", "at": [48.34, 0] },
+    { "code": "EL248", "entrance": "95-west" },
+    { "code": "ES200", "ends": { "lower": [-20, 1], "upper": [-29, 1] } },
+    { "code": "ES202", "ends": { "lower": [63, -1], "upper": [72, -1] } },
+    { "code": "ES220", "ends": { "lower": [-7, -0.8], "upper": [2, -0.8] } },
+    { "code": "ES247", "entrance": "94-sw", "ends": { "lower": [-78, -6], "upper": [-91.34, -16.43] } },
+    { "code": "ES259", "entrance": "96-sw", "ends": { "lower": [69, -15.5], "upper": [83.22, -17.55] } },
+    { "code": "ES260", "entrance": "96-sw", "ends": { "lower": [69, -13.5], "upper": [83.22, -17.55] } },
+    { "code": "ES270", "entrance": "94-ne", "ends": { "lower": [-54, 10], "upper": [-40.79, 16.56] } },
+    { "code": "ES271", "entrance": "94-ne", "ends": { "lower": [-53, 8], "upper": [-40.79, 16.56] } },
+    { "code": "ES272", "entrance": "94-ne", "ends": { "lower": [-52, 6], "upper": [-40.79, 16.56] } }
+  ],
+  "fareLines": []
+}

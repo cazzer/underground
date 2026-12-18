@@ -1,0 +1,53 @@
+{
+  "stationId": "Q05",
+  "name": "96 St",
+  "approximate": true,
+  "anchor": {
+    "lat": 40.7834526,
+    "lon": -73.9476952
+  },
+  "license": "ODbL-1.0",
+  "attribution": ["© OpenStreetMap contributors","Metropolitan Transportation Authority, data.ny.gov","Elements whose sources include nyopendata, and level heights whose depthSource is ee-rise, contain MTA data from data.ny.gov under the OPEN-NY Terms of Use, not ODbL"],
+  "levels": [
+    {"id":"street","name":"Street","kind":"street","y":0},
+    {"id":"mezz","name":"Mezzanine","kind":"mezzanine","y":-8.52,"depthSource":"ee-rise"},
+    {"id":"platform","name":"Platform","kind":"platform","y":-13.66,"depthSource":"ee-rise"}
+  ],
+  "platforms": [
+    {"id":"island","level":"platform","outline":[[41.54,-83.13],[-48.26,79.47],[-41.55,83.16],[48.29,-79.5]],"tracks":[{"stopId":"Q05N","path":[[-40.21,83.89],[49.64,-78.78]]},{"stopId":"Q05S","path":[[40.19,-83.86],[-49.61,78.74]]}],"osmRef":"way/907191896","sources":["authored","osm"]}
+  ],
+  "slabs": [
+    {"id":"center","level":"mezz","name":"Center landing","outline":[[-11.75,2.65],[-1.6,-15.73],[14.16,-7.03],[4.01,11.35]],"approximate":true,"sources":["authored"]},
+    {"id":"north","level":"mezz","name":"96 St mezzanine","outline":[[10.97,-38.49],[13.87,-43.75],[5.99,-48.09],[20.97,-75.23],[28.85,-70.88],[31.75,-76.14],[47.51,-67.44],[26.73,-29.79]],"approximate":true,"sources":["authored"]},
+    {"id":"south","level":"mezz","name":"94 St mezzanine","outline":[[-51.1,67.74],[-43.37,53.73],[-40.74,55.18],[-21.41,20.16],[-5.65,28.86],[-13.87,43.75],[-10.37,45.68],[-16.65,57.06],[-20.15,55.13],[-32.72,77.89]],"approximate":true,"sources":["authored"]}
+  ],
+  "connectors": [
+    {"id":"EL247","kind":"elevator","lower":{"x":23.36,"z":-42.32,"level":"platform"},"upper":{"x":23.36,"z":-42.32,"level":"mezz"},"width":2,"sources":["authored","nyopendata"]},
+    {"id":"EL248","kind":"elevator","lower":{"x":11.37,"z":-51.45,"level":"mezz"},"upper":{"x":11.37,"z":-51.45,"level":"street"},"width":2,"sources":["nyopendata"]},
+    {"id":"ES200","kind":"escalator","lower":{"x":-8.79,"z":17.99,"level":"platform"},"upper":{"x":-13.14,"z":25.87,"level":"mezz"},"width":1.2,"travel":"up","sources":["authored","nyopendata"]},
+    {"id":"ES202","kind":"escalator","lower":{"x":29.57,"z":-55.64,"level":"platform"},"upper":{"x":33.92,"z":-63.52,"level":"mezz"},"width":1.2,"travel":"down","sources":["authored","nyopendata"]},
+    {"id":"ES220","kind":"escalator","lower":{"x":-4.08,"z":5.74,"level":"platform"},"upper":{"x":0.27,"z":-2.14,"level":"mezz"},"width":1.2,"travel":"up","sources":["authored","nyopendata"]},
+    {"id":"ES247","kind":"escalator","lower":{"x":-42.95,"z":65.39,"level":"mezz"},"upper":{"x":-58.52,"z":72.02,"level":"street"},"width":1.2,"travel":"up","sources":["authored","nyopendata"]},
+    {"id":"ES259","kind":"escalator","lower":{"x":19.78,"z":-67.9,"level":"mezz"},"upper":{"x":24.85,"z":-81.34,"level":"street"},"width":1.2,"travel":"down","sources":["authored","nyopendata"]},
+    {"id":"ES260","kind":"escalator","lower":{"x":21.53,"z":-66.93,"level":"mezz"},"upper":{"x":24.85,"z":-81.34,"level":"street"},"width":1.2,"travel":"up","sources":["authored","nyopendata"]},
+    {"id":"ES270","kind":"escalator","lower":{"x":-17.34,"z":52.11,"level":"mezz"},"upper":{"x":-5.21,"z":43.71,"level":"street"},"width":1.2,"travel":"down","sources":["authored","nyopendata"]},
+    {"id":"ES271","kind":"escalator","lower":{"x":-18.61,"z":50.27,"level":"mezz"},"upper":{"x":-5.21,"z":43.71,"level":"street"},"width":1.2,"travel":"down","sources":["authored","nyopendata"]},
+    {"id":"ES272","kind":"escalator","lower":{"x":-19.88,"z":48.42,"level":"mezz"},"upper":{"x":-5.21,"z":43.71,"level":"street"},"width":1.2,"travel":"up","sources":["authored","nyopendata"]},
+    {"id":"north-east","kind":"walkway","lower":{"x":11.97,"z":-8.24,"level":"mezz","area":"center"},"upper":{"x":24.54,"z":-31,"level":"mezz","area":"north"},"width":5,"sources":["authored"]},
+    {"id":"north-west","kind":"walkway","lower":{"x":0.59,"z":-14.52,"level":"mezz","area":"center"},"upper":{"x":13.16,"z":-37.28,"level":"mezz","area":"north"},"width":5,"sources":["authored"]},
+    {"id":"south-east","kind":"walkway","lower":{"x":-7.84,"z":27.65,"level":"mezz","area":"south"},"upper":{"x":1.82,"z":10.15,"level":"mezz","area":"center"},"width":5,"sources":["authored"]},
+    {"id":"south-west","kind":"walkway","lower":{"x":-19.22,"z":21.37,"level":"mezz","area":"south"},"upper":{"x":-9.56,"z":3.86,"level":"mezz","area":"center"},"width":5,"sources":["authored"]},
+    {"id":"stair-94","kind":"stair","lower":{"x":-45.09,"z":63.06,"level":"mezz","area":"south"},"upper":{"x":-58.52,"z":72.02,"level":"street"},"width":2.2,"sources":["authored","nyopendata"]},
+    {"id":"stair-96","kind":"stair","lower":{"x":23.72,"z":-65.72,"level":"mezz","area":"north"},"upper":{"x":24.85,"z":-81.34,"level":"street"},"width":2.2,"sources":["authored","nyopendata"]},
+    {"id":"stair-center","kind":"stair","lower":{"x":-2.42,"z":6.66,"level":"platform","area":"island"},"upper":{"x":1.93,"z":-1.22,"level":"mezz","area":"center"},"width":2,"sources":["authored"]},
+    {"id":"stair-north","kind":"stair","lower":{"x":31.32,"z":-54.67,"level":"platform","area":"island"},"upper":{"x":35.67,"z":-62.55,"level":"mezz","area":"north"},"width":2,"sources":["authored"]},
+    {"id":"stair-south","kind":"stair","lower":{"x":-10.45,"z":17.07,"level":"platform","area":"island"},"upper":{"x":-14.8,"z":24.95,"level":"mezz","area":"south"},"width":2,"sources":["authored"]}
+  ],
+  "entrances": [
+    {"id":"94-ne","x":-5.21,"z":43.71,"type":"Escalator","entry":true,"exit":true,"connectors":["ES270","ES271","ES272"],"sources":["nyopendata"]},
+    {"id":"94-sw","x":-58.52,"z":72.02,"type":"Easement - Street","entry":true,"exit":true,"connectors":["ES247","stair-94"],"sources":["nyopendata"]},
+    {"id":"95-west","x":11.37,"z":-51.45,"type":"Elevator","entry":true,"exit":true,"connectors":["EL248"],"sources":["nyopendata"]},
+    {"id":"96-sw","x":24.85,"z":-81.34,"type":"Stair/Escalator","entry":true,"exit":true,"connectors":["ES259","ES260","stair-96"],"sources":["nyopendata"]}
+  ],
+  "fareLines": []
+}

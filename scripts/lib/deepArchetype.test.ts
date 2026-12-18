@@ -19,8 +19,11 @@ describe('PINNED_DEEP', () => {
     }
   })
 
-  it('keeps every pinned station out of the committed interiors', () => {
-    for (const d of PINNED_DEEP) expect(index.stations[d.stationId], d.stationId).toBeUndefined()
+  it('keeps pinned stations out of generated interiors while allowing authored models', () => {
+    for (const { stationId } of PINNED_DEEP) {
+      const entry = index.stations[stationId]
+      if (entry) expect(entry.provenance, stationId).toBe('authored')
+    }
   })
 })
 

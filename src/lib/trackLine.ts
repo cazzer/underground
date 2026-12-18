@@ -6,7 +6,8 @@
 import { decodeShapePoints } from '../data/codec.ts'
 import type { Shape } from '../data/schema.ts'
 import { toGround, type Ground } from './projection.ts'
-import { offsetPolyline } from './trackOffset.ts'
+import { alignSecondAvenueTerminal } from './secondAvenueTerminal.ts'
+import { offsetPolyline, TRACK_OFFSET_M } from './trackOffset.ts'
 
 /** Index of the nearest point before/after `i` that differs from points[i], or -1. */
 function distinctNeighbor(points: readonly Ground[], i: number, step: 1 | -1): number {
@@ -52,7 +53,11 @@ export function dropSpurs(points: readonly Ground[], minTurnDeg = 160): Ground[]
   return out
 }
 
-/** The polyline a shape draws as: its centerline without spurs, `offsetM` right of travel. */
-export function trackLine(shape: Pick<Shape, 'lat' | 'lon'>, offsetM: number): Ground[] {
-  return offsetPolyline(dropSpurs(decodeShapePoints(shape).map((p) => toGround(p))), offsetM)
+/** The polyline a shape draws as: offset right of travel, then joined to Q05 rails at the map offset. */
+export function trackLine(shape: Pick<Shape, 'lat' | 'lon' | 'direction' | 'routeId'>, offsetM: number): Ground[] {
+  const line = offsetPolyline(dropSpurs(decodeShapePoints(shape).map((p) => toGround(p))), offsetM)
+  if (offsetM === TRACK_OFFSET_M && (shape.routeId === 'N' || shape.routeId === 'Q' || shape.routeId === 'R')) {
+    return alignSecondAvenueTerminal(line, shape.direction)
+  }
+  return line
 }

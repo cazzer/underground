@@ -7,6 +7,7 @@ import type { Direction, RouteId, StationId, StopId } from '../data/schema'
 import type { ServiceOf } from './live/alertAdded'
 import type { Station } from './network'
 import { projectForward } from './realtime/polyline'
+import { boardingPoint } from './secondAvenueTerminal'
 import { MAX_STOP_OFFSET_M, type SpanShape } from './tripSpans'
 
 export interface ChangeDrawContext {
@@ -36,7 +37,7 @@ export function orderedRun(route: RouteId, direction: Direction, ids: readonly S
   const stops = ids.flatMap((id) => {
     const station = ctx.stationById.get(id)
     const stop = station?.stops.find((s) => s.endsWith(direction))
-    return station && stop ? [{ stop, pos: station.pos }] : []
+    return station && stop ? [{ stop, pos: boardingPoint(stop, station.pos) }] : []
   })
   if (stops.length === 0) return null
   const shapes = ctx.shapes
